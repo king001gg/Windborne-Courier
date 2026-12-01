@@ -35,12 +35,17 @@ export class Rider {
       uRiderWind: { value: 1 },
       uLanternPivot: { value: new THREE.Vector3().fromArray(info.lanternPivot) },
       uLantern: { value: new THREE.Vector2() },
+      uWalkPhase: { value: 0 },
+      uWalkAmp: { value: 0 },
+      uWalkPack: { value: new THREE.Vector2() },
+      uWalkBroom: { value: new THREE.Vector2() },
+      uWalkSlope: { value: new THREE.Vector2() },
     };
     this.lantern = { ax: 0, az: 0, vx: 0, vz: 0 };
     // seated model: lift (m), squash (1 = none), roll about the broom (rad), calm (1 stills the hover bob)
     this.seat = { hop: 0, sy: 1, flip: 0, calm: 0 };
     // dismounted: show the standing model with its feet at y (m, in the rider's frame), squashed by sy
-    this.off = { on: false, y: 0, sy: 1 };
+    this.off = { on: false, y: 0, sy: 1, walk: 0 };
     this.standing = null;                // { root, model, height } once the standing model is in
     this.meshes = [];
     model.traverse((o) => {
@@ -93,6 +98,11 @@ export class Rider {
           uniform float uRiderWind;
           uniform vec3 uLanternPivot;
           uniform vec2 uLantern;
+          uniform float uWalkPhase;
+          uniform float uWalkAmp;
+          uniform vec2 uWalkPack;
+          uniform vec2 uWalkBroom;
+          uniform vec2 uWalkSlope;
         `)
         .replace('#include <begin_vertex>', /* glsl */`#include <begin_vertex>
           {
@@ -115,6 +125,73 @@ export class Rider {
             lp = vec3(lp.x * cz - lp.y * sz, lp.x * sz + lp.y * cz, lp.z);
             lp = vec3(lp.x, lp.y * cx - lp.z * sx, lp.y * sx + lp.z * cx);
             transformed = mix(transformed, uLanternPivot + lp, _wind.a);
+
+            // ---- walking: no skeleton, so swing the legs, feet and free arm in the vertex shader
+            float wAmp = uWalkAmp;
+            if (wAmp > 0.001) {
+              float hipY = 0.88;
+              float kneeY = 0.46;
+              vec3 wp = transformed;
+              float legX = abs(wp.x);
+              // keep the broom (left, x < -0.3) and the coat centre out of the leg swing
+              float leg = smoothstep(0.035, 0.10, legX) * (1.0 - smoothstep(0.28, 0.36, legX));
+              float below = 1.0 - smoothstep(hipY - 0.08, hipY + 0.08, wp.y);
+              float side = step(0.0, wp.x);
+              // stance/swing gait: the planted foot travels steadily back, the swing foot eases forward
+              float u = fract(uWalkPhase / 6.28318530718 + side * 0.5);
+              float stance = 0.62;
+              float gait, swing;
+              if (u < stance) {
+                gait = 1.0 - 2.0 * (u / stance);
+                swing = 0.0;
+              } else {
+                float v = (u - stance) / (1.0 - stance);
+                float e = v * v * (3.0 - 2.0 * v);
+                gait = -1.0 + 2.0 * e;
+                swing = sin(v * 3.14159265359);
+              }
+              float ang = gait * 0.55 * wAmp * leg * below;
+              vec3 hipP = vec3(0.0, hipY, 0.0);
+              vec3 q = wp - hipP;
+              float wc = cos(ang), ws = sin(ang);
+              q.yz = vec2(wc * q.y - ws * q.z, ws * q.y + wc * q.z);
+              wp = q + hipP;
+              // knee bends as the foot comes forward
+              float lower = (1.0 - smoothstep(kneeY - 0.06, kneeY + 0.06, transformed.y)) * leg * below;
+              float bend = swing * 0.62 * wAmp * lower;
+              vec3 kneeP = vec3(0.0, kneeY, 0.0);
+              vec3 kr = wp - kneeP;
+              float kc = cos(bend), ks = sin(bend);
+              kr.yz = vec2(kc * kr.y - ks * kr.z, ks * kr.y + kc * kr.z);
+              wp = kr + kneeP;
+              transformed = mix(transformed, wp, leg * below * wAmp);
+
+              // the right arm swings against the right leg; the left hand keeps the broom
+              float arm = smoothstep(0.16, 0.25, transformed.x) * (1.0 - smoothstep(0.34, 0.42, transformed.x))
+                        * smoothstep(0.84, 0.94, transformed.y) * (1.0 - smoothstep(1.30, 1.40, transformed.y));
+              float aAng = -gait * 0.30 * wAmp * arm;
+              vec3 shP = vec3(0.22, 1.26, 0.0);
+              vec3 ar = transformed - shP;
+              float ac = cos(aAng), as = sin(aAng);
+              ar.yz = vec2(ac * ar.y - as * ar.z, as * ar.y + ac * ar.z);
+              transformed = mix(transformed, ar + shP, arm * wAmp);
+
+              // ---- secondary motion: the heavy backpack lags and bounces; the broom sways in the hand
+              float pack = smoothstep(0.10, 0.24, transformed.z)
+                         * smoothstep(0.68, 0.82, transformed.y) * (1.0 - smoothstep(1.34, 1.48, transformed.y))
+                         * (1.0 - smoothstep(0.24, 0.36, abs(transformed.x)));
+              transformed.x += uWalkPack.x * pack;
+              transformed.z += uWalkPack.y * pack;
+              transformed.y += abs(sin(uWalkPhase)) * 0.010 * wAmp * pack;
+
+              float broom = smoothstep(0.28, 0.36, -transformed.x) * (1.0 - smoothstep(0.58, 0.66, -transformed.x));
+              transformed.x += uWalkBroom.x * broom;
+              transformed.z += uWalkBroom.y * broom;
+
+              // ---- cheap ankle fit: the lower legs follow the ground's cross-slope
+              float foot = 1.0 - smoothstep(0.34, 0.56, transformed.y);
+              transformed.y += uWalkSlope.x * transformed.x * foot;
+            }
           }
         `);
     };
@@ -185,6 +262,11 @@ export class Rider {
       uRiderWind: { value: 0.5 },
       uLanternPivot: { value: new THREE.Vector3().fromArray(info.lanternPivot || [0, 1e3, 0]) },
       uLantern: { value: new THREE.Vector2() },
+      uWalkPhase: { value: 0 },
+      uWalkAmp: { value: 0 },
+      uWalkPack: { value: new THREE.Vector2() },
+      uWalkBroom: { value: new THREE.Vector2() },
+      uWalkSlope: { value: new THREE.Vector2() },
     };
     model.traverse((o) => {
       if (!o.isMesh) return;
@@ -229,10 +311,18 @@ export class Rider {
       if (on) {
         // a little life while she waits: breathing, and a slow shift of her weight
         const sy = o.sy * (1 + 0.006 * Math.sin(time * 1.7)), w = 1 / Math.sqrt(sy);
-        S.root.position.set(0, o.y, 0);
+        // on foot, the unrigged standing mesh gets a step bob and a small side-to-side sway
+        const gait = o.walk || 0;
+        const ph = o.phase || time * 8.2;
+        const step = gait ? Math.sin(ph) : 0;
+        S.root.position.set(gait * Math.sin(ph) * 0.010, o.y + gait * Math.abs(step) * 0.022, 0);
         S.root.scale.set(w, sy, w);
-        S.root.rotation.set(Math.sin(time * 0.53 + 0.4) * 0.008, 0, Math.sin(time * 0.71) * 0.012);
-        S.uniforms.uRiderWind.value = 0.42 + 0.22 * Math.sin(time * 0.6) * Math.sin(time * 0.23 + 1.0);
+        S.root.rotation.set(
+          Math.sin(time * 0.53 + 0.4) * 0.008,
+          0,
+          Math.sin(time * 0.71) * 0.012 + gait * step * 0.018,
+        );
+        S.uniforms.uRiderWind.value = 0.42 + 0.22 * Math.sin(time * 0.6) * Math.sin(time * 0.23 + 1.0) + gait * 0.16;
         S.uniforms.uLantern.value.set(Math.sin(time * 1.3) * 0.05, Math.sin(time * 1.1 + 0.7) * 0.04);
       }
     } else this.tilt.visible = true;

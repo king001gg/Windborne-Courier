@@ -17,9 +17,9 @@ const dampAngle = (cur, target, rate, dt) => {
 // zoom = [slow, fast]: how the following distance scales with airspeed (1 at a cruise) - the chase
 // camera closes in when the broom dawdles and drops back as it sprints
 export const CAM_MODES = [
-  { name: 'chase', dist: 7.2, height: 1.65, look: 5.5, drop: 0.55, fov: 70, roll: 0.62, lag: 3.4, zoom: [0.64, 1.42] },
-  { name: 'low', dist: 5.2, height: 0.75, look: 9, drop: 0.25, fov: 82, roll: 0.78, lag: 4.6 },
-  { name: 'far', dist: 14, height: 4.2, look: 6, drop: 1.0, fov: 60, roll: 0.45, lag: 2.6 },
+  { name: '追尾', dist: 7.2, height: 1.65, look: 5.5, drop: 0.55, fov: 70, roll: 0.62, lag: 3.4, zoom: [0.64, 1.42] },
+  { name: '低机位', dist: 5.2, height: 0.75, look: 9, drop: 0.25, fov: 82, roll: 0.78, lag: 4.6 },
+  { name: '远机位', dist: 14, height: 4.2, look: 6, drop: 1.0, fov: 60, roll: 0.45, lag: 2.6 },
 ];
 
 export class ChaseCamera {
@@ -37,6 +37,7 @@ export class ChaseCamera {
     this.shake = 0;
     this.orbit = 0;         // title-screen orbit angle offset
     this.orbitPitch = 0;
+    this.freeK = 0;         // 0 chase framing .. 1 free-look framing (centres the rider)
     this._target = new THREE.Vector3();
     this._pos = new THREE.Vector3();
     this._up = new THREE.Vector3();
@@ -180,8 +181,12 @@ export class ChaseCamera {
     p.y += (Math.sin(time * 43.3 + 1) + Math.sin(time * 71.9)) * 0.5 * s;
 
     cam.position.copy(p);
+    // while free-looking, pull the aim back from "ahead of the flight" to the rider herself
+    const free = this.freeK;
+    const look = m.look * (1 - 0.85 * free);
+    const drop = m.drop * (1 - free);
     const t = this._target.set(
-      f.pos.x + f.fwd.x * m.look, fy + f.fwd.y * m.look - m.drop, f.pos.z + f.fwd.z * m.look,
+      f.pos.x + f.fwd.x * look, fy + f.fwd.y * look - drop, f.pos.z + f.fwd.z * look,
     );
     this._up.set(0, 1, 0);
     cam.up.copy(this._up);

@@ -25,11 +25,11 @@ export class Journal {
     this.counter.hidden = places.total === 0;
 
     // ---- the card shown when a treasure is taken
-    this.card = el('div', 'treasure-card', '<p class="tc-kicker">treasure found</p><h2 class="tc-name"></h2><p class="tc-lore"></p><p class="tc-place"></p>');
+    this.card = el('div', 'treasure-card', '<p class="tc-kicker">寻得宝物</p><h2 class="tc-name"></h2><p class="tc-lore"></p><p class="tc-place"></p>');
     document.body.appendChild(this.card);
 
     // ---- the journal page
-    this.page = el('div', 'journal', '<div class="journal-inner"><header><p class="j-kicker">the rider\'s journal</p><h2>Treasures of the island</h2><p class="j-sum"></p></header><div class="j-list"></div><footer><kbd>J</kbd> close</footer></div>');
+    this.page = el('div', 'journal', '<div class="journal-inner"><header><p class="j-kicker">骑手日志</p><h2>岛上宝物</h2><p class="j-sum"></p></header><div class="j-list"></div><footer><kbd>J</kbd> 关闭</footer></div>');
     this.page.hidden = true;
     document.body.appendChild(this.page);
     this.page.addEventListener('click', () => this.toggle(false));
@@ -45,6 +45,8 @@ export class Journal {
   /** The journal waits for play to begin, and for the title screen to have finished fading out. */
   canOpen() {
     if (this.game.state !== 'play') return false;
+    if (this.game.mapOpen) return false;              // the enlarged map is a paused screen
+    if (this.game.campaign?.uiOpen) return false;    // the route book / brief / results owns the screen
     const title = document.getElementById('title');
     return !title || getComputedStyle(title).visibility === 'hidden';
   }
@@ -52,21 +54,21 @@ export class Journal {
   refresh() {
     const n = this.places.count, total = this.places.total;
     this.counter.querySelector('.treasures-n').textContent = n;
-    this.counter.querySelector('.treasures-of').textContent = `/ ${total} treasures`;
-    this.counter.title = `Treasures ${n}/${total}`;
+    this.counter.querySelector('.treasures-of').textContent = `/ ${total} 件宝物`;
+    this.counter.title = `宝物 ${n}/${total}`;
     if (this.open) this._fill();
   }
 
   _fill() {
     const list = this.page.querySelector('.j-list');
     const n = this.places.count, total = this.places.total;
-    this.page.querySelector('.j-sum').textContent = n === total ? `all ${total} found` : `${n} of ${total} found`;
+    this.page.querySelector('.j-sum').textContent = n === total ? `已寻得全部 ${total} 件` : `已寻得 ${n} / ${total} 件`;
     list.innerHTML = this.places.list.filter((p) => p.treasure).map((p) => {
       const t = p.treasure;
       if (t.found) {
         return `<article class="j-entry found" style="--tint:${css(t.tint)}"><span class="j-gem"></span><div><h3>${esc(t.def.name)}</h3><p class="j-where">${esc(p.def.name)}</p><p class="j-lore">${esc(t.def.lore)}</p></div></article>`;
       }
-      return `<article class="j-entry"><span class="j-gem"></span><div><h3>${p.visited ? esc(p.def.name) : 'Not yet found'}</h3><p class="j-lore">${esc(p.def.hint || 'Somewhere on the island.')}</p></div></article>`;
+      return `<article class="j-entry"><span class="j-gem"></span><div><h3>${p.visited ? esc(p.def.name) : '尚未寻得'}</h3><p class="j-lore">${esc(p.def.hint || '就在岛上某处。')}</p></div></article>`;
     }).join('');
   }
 
@@ -85,6 +87,10 @@ export class Journal {
       this.game.input?.pressed?.clear();      // keys tapped while reading are not flying orders
     }
     this.game.paused = on;
+    if (this.game.input) {
+      this.game.input.mouseDX = 0; this.game.input.mouseDY = 0;
+      this.game.input.freeDX = 0; this.game.input.freeDY = 0;
+    }
   }
 
   /** The rider has come into a place for the first time this flight. */
@@ -104,7 +110,7 @@ export class Journal {
     this.counter.classList.remove('bump');
     void this.counter.offsetWidth;
     this.counter.classList.add('bump');
-    if (this.places.count === this.places.total) setTimeout(() => this.game.toast?.('every treasure found — the island has no secrets left'), 8600);
+    if (this.places.count === this.places.total) setTimeout(() => this.game.toast?.('所有宝物都已寻得——岛上再没有秘密了'), 8600);
   }
 
   update(dt) {

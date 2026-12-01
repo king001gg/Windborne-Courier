@@ -168,6 +168,14 @@ export class Seeds {
     return hit;
   }
 
+  /** Put every seed back (a campaign mission starts with a fresh set). */
+  reset() {
+    this.count = 0;
+    const arr = this.aSeed.array;
+    this.items.forEach((s, i) => { s.got = false; arr[i * 4 + 3] = 1; });
+    this.aSeed.needsUpdate = true;
+  }
+
   /** Nearest uncollected seed, for the HUD compass. */
   nearest(pos) {
     let best = null, bd = 1e18;

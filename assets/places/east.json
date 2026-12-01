@@ -2,8 +2,8 @@
  "places": [
   {
    "id": "wish_pine",
-   "name": "The Thousand-Wish Pine",
-   "hint": "High on the mountain's western shoulder, something flutters that is not leaves.",
+   "name": "千愿松",
+   "hint": "鹪鹩山西侧山肩的高处，有什么不是树叶的东西在飘动。",
    "pos": [
     704.0,
     276.28,
@@ -262,8 +262,8 @@
    ],
    "treasure": {
     "id": "windwrights_bell",
-    "name": "The Windwright's Bell",
-    "lore": "A thumb-worn bronze bell with no clapper. The pine rings it anyway, on nights when the wind changes its mind.",
+    "name": "风匠之铃",
+    "lore": "一只被拇指磨旧的铜铃，没有铃舌。风改变主意的那几个夜晚，松树仍会把它摇响。",
     "model": "bell",
     "pos": [
      692.4,
@@ -298,8 +298,8 @@
   },
   {
    "id": "kettle_pools",
-   "name": "The Kettle Pools",
-   "hint": "In a green fold of the eastern foothills the hillside keeps a staircase of warm blue water.",
+   "name": "壶潭",
+   "hint": "在东面丘陵的一处绿色山褶里，山坡藏着一级级温暖的蓝色水潭。",
    "pos": [
     1489.0,
     182.23,
@@ -481,8 +481,8 @@
    ],
    "treasure": {
     "id": "ember_egg",
-    "name": "The Ember Egg",
-    "lore": "A river stone that has never once gone cold. Shepherds carried it in their coats through seven winters and argued over whose turn it was.",
+    "name": "余烬蛋",
+    "lore": "一块从未冷过的河石。牧羊人把它揣在大衣里熬过七个冬天，还为轮到谁保管争吵不休。",
     "model": "emberstone",
     "pos": [
      1481.35,
@@ -565,8 +565,8 @@
   },
   {
    "id": "starfall",
-   "name": "Starfall",
-   "hint": "Something fell on the north-east meadow long ago. It took a bite out of the cliff on the way in.",
+   "name": "星落",
+   "hint": "很久以前有东西落在东北草甸上，它落下来时在崖壁上撞出了一个缺口。",
    "pos": [
     1322.0,
     148.62,
@@ -950,8 +950,8 @@
    ],
    "treasure": {
     "id": "sky_splinter",
-    "name": "The Sky Splinter",
-    "lore": "A sliver of the star that fell here. Hold it to your ear and it is still humming the note it made coming down.",
+    "name": "天穹碎片",
+    "lore": "那颗坠落的星星的一小片。把它贴在耳边，它仍在低低哼着坠落时的那一个音。",
     "model": "splinter",
     "pos": [
      1361.0,
@@ -1054,8 +1054,8 @@
   },
   {
    "id": "conch_garden",
-   "name": "The Conch Garden",
-   "hint": "The smallest island keeps the largest shell, and somebody has been gardening around it.",
+   "name": "海螺园",
+   "hint": "最小的岛守着最大的贝壳，还有人一直在它周围打理花园。",
    "pos": [
     562.0,
     1.5,
@@ -2330,8 +2330,8 @@
    ],
    "treasure": {
     "id": "moon_pearl",
-    "name": "The Moon Pearl",
-    "lore": "Grown over a hundred years of tides around one grain of sand that the full moon happened to be shining on.",
+    "name": "月珠",
+    "lore": "一百年的潮汐围绕一粒被满月照着的沙子，长成了这颗珠子。",
     "model": "pearl",
     "pos": [
      549.95,
@@ -2366,8 +2366,8 @@
   },
   {
    "id": "lantern_roots",
-   "name": "Lantern Roots",
-   "hint": "One tree went wading into the lagoon and never came back. Somebody still lights its lamps.",
+   "name": "灯笼根",
+   "hint": "一棵树走进潟湖，再没回来。仍有人替它点灯。",
    "pos": [
     703.0,
     -0.25,
@@ -2729,8 +2729,8 @@
    ],
    "treasure": {
     "id": "ferrylight",
-    "name": "The Ferrylight",
-    "lore": "The lamp of a ferry that ran before there was a town to run to. It has only ever needed lighting once.",
+    "name": "渡灯",
+    "lore": "一盏渡船的灯，那时还没有可以渡去的城镇。它只需要被点亮过一次。",
     "model": "ferrylight",
     "pos": [
      698.75,
@@ -2782,8 +2782,8 @@
   },
   {
    "id": "whalebone_arbour",
-   "name": "The Whalebone Arbour",
-   "hint": "On the long south-east beach a great traveller rests, and thrift grows where it sang.",
+   "name": "鲸骨凉棚",
+   "hint": "在东南的长滩上，一位伟大的旅人安息着，它歌唱过的地方长出了海石竹。",
    "pos": [
     1479.0,
     2.91,
@@ -3135,8 +3135,8 @@
    ],
    "treasure": {
     "id": "song_bone",
-    "name": "The Song Bone",
-    "lore": "A whale's ear-bone, sanded smooth by the tides. On a still evening it gives back the songs it heard, very slowly.",
+    "name": "歌骨",
+    "lore": "一块鲸鱼的耳骨，被潮水磨得光滑。在无风的傍晚，它会极慢地重放听过的歌。",
     "model": "songbone",
     "pos": [
      1488.05,

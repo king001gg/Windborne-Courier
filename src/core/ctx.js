@@ -30,6 +30,7 @@ export const U = {
   uStripTex: { value: null },                            // world map: where the wake has stripped the flowers
   uRider: { value: new THREE.Vector4(0, 100, 0, 0) },   // rider position, speed
   uRiderVel: { value: new THREE.Vector3() },
+  uWalk: { value: 0 },                                  // 1 while on foot (flowers/grass part)
 
   // rider shadow map
   uShadowTex: { value: null },

@@ -33,6 +33,7 @@ export class Gameplay {
     this.debug = this.params.has('debug');
     this.store = new Store();
     this.hud = new Hud();
+    this.campaign = null;         // set by main.js after both exist
     this.fixture = this.params.has('padtest') ? buildPadTest(game.terrain) : null;
     if (this.fixture) game.world.add(this.fixture.group);
     this.town = undefined;        // game.town as last looked at, and how many pads it had
@@ -47,11 +48,14 @@ export class Gameplay {
     this.courier = new Courier(game, this.store, this.hud);
     this.trick = new Kickflip(game, this.store, this.hud);
     this.landing = new Landing(game, {
-      touch: (pad) => this.courier.arrive(pad),
+      touch: (pad) => {
+        if (this.campaign?.active) this.campaign.landed(pad);
+        else this.courier.arrive(pad);
+      },
       leave: () => { this.hush = 2.4; },
       broke: () => { this.hush = 1.2; },
     });
-    if (this.trick.unlocked) this.hud.hint('flip', '<kbd>Q</kbd> kickflip');
+    if (this.trick.unlocked) this.hud.hint('flip', '<kbd>Q</kbd> 踢翻');
 
     game.land = (id) => this.land(id);
     game.takeoff = () => this.landing.takeoff();
@@ -102,11 +106,11 @@ export class Gameplay {
     if (this.open.length) {
       this.beacons = new Beacons(this.open);
       g.pipeline.overlay.add(this.beacons.group);
-      this.hud.hint('land', '<kbd>Space</kbd><kbd>Space</kbd> land on a tower');
+      this.hud.hint('land', '<kbd>Space</kbd><kbd>Space</kbd> 在降落点降落');
     }
     if (this.landing.busy && !this.open.includes(this.landing.pad)) this.landing.abort();
     this.zone = null;
-    this.courier.setPads(this.open);
+    this.courier.setPads(this.campaign ? this.campaign.courierPads(this.open) : this.open);
   }
 
   /** The landing zone: the nearest pad within reach (with a little stickiness, so two do not flicker). */
@@ -123,25 +127,39 @@ export class Gameplay {
   }
 
   _prompt(play) {
-    const L = this.landing;
+    const L = this.landing, walk = this.game.walk;
     let html = null;
     if (play) {
-      if (L.state === 'landed') html = '<kbd>Space</kbd> to take off';
-      else if (L.state === 'approach' || L.state === 'settle') html = `coming in to <em>${esc(L.pad.name)}</em><small><kbd>Shift</kbd> breaks off</small>`;
-      else if (L.state === 'fly' && this.zone) html = `<kbd>Space</kbd><span class="x2">×2</span> to land<em>${esc(this.zone.name)}</em>`;
+      if (L.state === 'landed') html = '<kbd>E</kbd> 下地走路 · <kbd>Space</kbd> 起飞';
+      else if (L.state === 'approach' || L.state === 'settle') html = `正在进近 <em>${esc(L.pad.name)}</em><small><kbd>Shift</kbd> 中止进近</small>`;
+      else if (L.state === 'fly' && this.zone) {
+        html = `<kbd>Space</kbd><span class="x2">×2</span> 降落<em>${esc(this.zone.name)}</em>`;
+        if (walk?.canStart()) html += ' · <kbd>E</kbd> 下地';
+      } else if (L.state === 'fly' && walk?.canStart()) html = '<kbd>E</kbd> 下地走路';
     }
     this.hud.prompt(html);
   }
 
   /** Once a step, before the flight model moves. */
   update(dt, ctl) {
-    const g = this.game, f = g.flight, L = this.landing;
+    const g = this.game, f = g.flight, L = this.landing, campaign = this.campaign, walk = g.walk;
     const town = g.town || null;
     if (town !== this.town || (town && Array.isArray(town.pads) ? town.pads.length : 0) !== this.nPads) this._bind();
 
-    // keys are drained every step and acted on only while she is being flown
     const play = g.state === 'play', inp = g.input;
-    const tapLand = inp.take('Space2'), tapSpace = inp.take('Space'), tapQ = inp.take('KeyQ');
+    if (walk?.active) {
+      // on foot: the landing and trick controls are asleep; only the errands HUD keeps running
+      if (campaign?.active) campaign.update(dt, play);
+      else this.courier.update(dt);
+      if (this.beacons) this.beacons.update(dt, f.pos, null, this.courier.target, null);
+      this.hud.trick('');
+      this.hud.prompt('<kbd>E</kbd> 骑上扫帚 · <kbd>Space</kbd> 跳跃 · <kbd>Alt</kbd> 环视');
+      this.hud.update(dt);
+      return;
+    }
+
+    // keys are drained every step and acted on only while she is being flown
+    const tapLand = inp.take('Space2'), tapSpace = inp.take('Space'), tapQ = inp.take('KeyQ'), tapE = inp.take('KeyE');
 
     // the trick and the landing each pose the seated rider from a clean slate
     const seat = g.rider.seat;
@@ -151,19 +169,35 @@ export class Gameplay {
 
     L.update(dt, ctl);
     if (this.hush > 0) this.hush -= dt;
+
+    // E: leave the broom on a pad, or over low, slow ground
+    if (play && tapE) {
+      if (walk?.canStart()) {
+        walk.start();
+        this.hud.prompt(null);
+        this.hud.update(dt);
+        return;
+      }
+      if (g.mode === 'campaign' && campaign?.active) g.toast?.('任务中不能下地');
+      else if (L.state === 'fly' && f.agl >= 6) g.toast?.('低空慢速才能下地');
+      else g.toast?.('先降落再下地');
+    }
     if (this.open.length) {
       this.zone = play || this.debug ? this._zone() : null;
       if (play) {
         if (L.state === 'fly' && tapLand && this.zone) L.begin(this.zone);
         else if (L.landed && (tapSpace || tapLand)) L.takeoff();
-        // the first job is announced once she is under way
-        if (!this.playing) { this.playing = true; this.intro = 2.4; }
-        if (this.intro > 0 && (this.intro -= dt) <= 0 && this.courier.target && !L.busy) {
-          this.hud.card('a parcel for', this.courier.target.name, 'follow the gold light · Space twice by a pad to land', 5);
+        // the first job is announced once she is under way (not during a campaign mission)
+        if (!campaign?.active) {
+          if (!this.playing) { this.playing = true; this.intro = 2.4; }
+          if (this.intro > 0 && (this.intro -= dt) <= 0 && this.courier.target && !L.busy) {
+            this.hud.card('包裹送往', this.courier.target.name, '跟随金光 · 在降落点旁连按两次 Space 降落', 5);
+          }
         }
       }
-      this.beacons.update(dt, f.pos, this.zone, this.courier.target, L.pad);
-      this.courier.update(dt);
+      if (campaign?.active) campaign.update(dt, play);
+      else this.courier.update(dt);
+      this.beacons.update(dt, f.pos, this.zone, campaign?.active ? campaign.targetPad : this.courier.target, L.pad);
       this._prompt(play);
     } else this.hud.prompt(null);
     this.hud.update(dt);

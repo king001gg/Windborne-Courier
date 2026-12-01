@@ -11,6 +11,8 @@ art/
 .shots/
 .deploy/
 .claude/
+.idea/
+.playwright-cli/
 .env
 .env.*
 .DS_Store

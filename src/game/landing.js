@@ -226,6 +226,9 @@ export class Landing {
     if (!w) return false;
     const f = this.game.flight, A = APPROACH, L = LAND;
     this.pad = pad;
+    // (the campaign's landing-precision stars read this: how close the rider was when she began)
+    this.beginDist = Math.hypot(f.pos.x - pad.pos.x, f.pos.z - pad.pos.z);
+    this.beginSpeed = Math.hypot(f.vel.x, f.vel.z);
     this.stand = !!this.game.rider.standing;      // (decided once: the model may arrive while she is on her way in)
     this.out = w.depart;
     const ax = Math.sin(w.approach), az = -Math.cos(w.approach);

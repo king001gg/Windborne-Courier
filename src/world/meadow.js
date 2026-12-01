@@ -8,7 +8,7 @@ import { U, World, shared } from '../core/ctx.js';
 import { NOISE, NOISE_TEX, ATMOSPHERE, CLOUD_SHADOW, TERRAIN_LOOKUP, MEADOW, WIND, SHADOW, STRIP, TOWN_SHADOW_V, TOWN_MASK_V } from '../shaders/common.js';
 import { SKY_UNIFORMS } from './sky.js';
 
-const SHARED = [...SKY_UNIFORMS, 'uTime', 'uHeightTex', 'uSplatTex', 'uLightTex', 'uWorld', 'uNoiseTex', 'uWakeTex', 'uWake', 'uWind', 'uShadowTex', 'uShadowMat', 'uShadowOn', 'uRider', 'uStripTex',
+const SHARED = [...SKY_UNIFORMS, 'uTime', 'uHeightTex', 'uSplatTex', 'uLightTex', 'uWorld', 'uNoiseTex', 'uWakeTex', 'uWake', 'uWind', 'uShadowTex', 'uShadowMat', 'uShadowOn', 'uRider', 'uWalk', 'uStripTex',
   'uTownSh0', 'uTownSh1', 'uTownShM0', 'uTownShM1', 'uTownShP', 'uTownMask0', 'uTownMask1', 'uTownRect0', 'uTownRect1'];
 
 // ----------------------------------------------------------------------------------------
@@ -125,6 +125,8 @@ ${PLACE}
 ${TOWN_SHADOW_V}
 ${TOWN_MASK_V}
 uniform vec3 uCamPos;
+uniform vec4 uRider;    // player position (xyz), speed
+uniform float uWalk;    // 1 on foot: grass parts around the walker
 varying vec3 vWorld;
 varying vec3 vNormal;
 varying vec4 vInfo;     // t, random, gust, baked sun
@@ -169,14 +171,24 @@ void main(){
   // the wake drags blades along its push and whips them at the rider's passing speed
   float whip = sin(uTime * 23.0 + rnd.y * 40.0) * 0.5 * min(wk.z, 1.0);
   lean += wk.xy * (1.0 + whip) + vec2(-wk.y, wk.x) * whip * 0.35;
+  // on foot, the sward opens around her: bend the blade away and shorten it
+  if (uWalk > 0.0) {
+    vec2 dv = xz - uRider.xz;
+    float wd = length(dv);
+    float k = (1.0 - smoothstep(0.5, 1.8, wd)) * uWalk;
+    vec2 push = dv / max(wd, 1e-3);
+    lean += push * (0.95 * k);
+    hgt *= 1.0 - 0.18 * k;
+    lean += push * sin(uTime * 5.0 + rnd.y * 6.2831) * 0.07 * k;
+  }
   float ll = length(lean);
   float tilt = min(ll, 1.42);
   vec2 ldir = lean / max(ll, 1e-4);
   hgt *= 1.0 - 0.18 * min(wk.z, 1.0);
 
-  // ---- bezier blade in the plane of its lean
+  // ---- bezier blade in the plane of its lean, growing out of the local terrain normal
   float t = position.y;
-  vec3 up = vec3(0.0, 1.0, 0.0);
+  vec3 up = terrainN(xz, 1.0);
   vec3 l3 = vec3(ldir.x, 0.0, ldir.y);
   vec3 p2 = up * (hgt * cos(tilt)) + l3 * (hgt * sin(tilt));
   vec3 p1 = up * (hgt * 0.58) + l3 * (hgt * sin(tilt) * 0.18);
@@ -264,6 +276,8 @@ ${TOWN_MASK_V}
 ${STRIP}
 uniform vec3 uCamPos;
 uniform vec3 uSunDir;
+uniform vec4 uRider;    // player position (xyz), speed
+uniform float uWalk;    // 1 on foot: flowers part around the walker
 varying vec3 vWorld;
 varying vec3 vNormal;
 varying vec4 vInfo;     // part, random, baked sun, ao
@@ -336,10 +350,20 @@ void main(){
   vec4 wk = wakeAt(xz);
   float whip = sin(uTime * 19.0 + rnd.y * 40.0) * 0.45 * min(wk.z, 1.0);
   lean += wk.xy * 0.85 * (1.0 + whip) + vec2(-wk.y, wk.x) * whip * 0.3;
+  // on foot, the flower sea opens around her; the stems lean away and nod
+  if (uWalk > 0.0) {
+    vec2 dv = xz - uRider.xz;
+    float wd = length(dv);
+    float k = (1.0 - smoothstep(0.5, 1.8, wd)) * uWalk;
+    vec2 push = dv / max(wd, 1e-3);
+    lean += push * (0.9 * k);
+    stemH *= 1.0 - 0.15 * k;
+    lean += push * sin(uTime * 5.0 + rnd.y * 6.2831) * 0.06 * k;
+  }
   float ll = length(lean);
   float tilt = min(ll, 1.25);
   vec2 ldir = lean / max(ll, 1e-4);
-  vec3 up = vec3(0.0, 1.0, 0.0);
+  vec3 up = terrainN(xz, 1.0);
   vec3 l3 = vec3(ldir.x, 0.0, ldir.y);
   vec3 p2 = up * (stemH * cos(tilt)) + l3 * (stemH * sin(tilt));
   vec3 p1 = up * (stemH * 0.62) + l3 * (stemH * sin(tilt) * 0.12);

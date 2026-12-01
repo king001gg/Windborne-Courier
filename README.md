@@ -1,168 +1,193 @@
-Warning: Complete slop. I haven't read a single line of this repo. -Jacob
+警告：纯属粗制滥造。这个仓库我一行代码都没读过。——Jacob
 
 # Petalwake
 
-*A broom, an island, a good wind.*
+**风之信使**
 
-Petalwake is a small browser game about flying low and fast over flower meadows, sea cliffs and
-open water, and about what the air does behind you. The broom sheds a simulated pair of wake
-vortices, and the world answers to them: petals are wound up and carried along, grass is laid
-over, spray is torn off the sea, and the flowers you pass are left with fewer petals, the faster
-you went by.
+*一把扫帚，一座岛，一阵好风。*
 
-The island has people on it. Larkhaven is a harbour town of about a hundred hand-modelled
-buildings on the south shore; Cairnwick is a village on the northern cliffs; farms, mills and a
-beacon stand out in the meadows. A quarter of the buildings have somewhere high to set down: a
-tower gallery, a roof terrace, a lighthouse walk. Land there to deliver the parcel you are
-carrying and pick up the next.
+Petalwake 是一款小巧的浏览器游戏：贴着草甸、海崖与开阔水面低空疾飞，还有你身后空气的动静。
+扫帚会模拟地拖出一对尾涡，整个世界都会对它们作出反应：花瓣被卷起、被带走，草被压伏，
+海水被撕成飞沫；你飞得越快，掠过的花剩下的花瓣就越少。
 
-**Play it: <https://petalwake.non.io/v2>** (a desktop browser with WebGL2; the first load is about 95 MB).
-The first version, from before the towns, is still at <https://petalwake.non.io>.
+岛上有人居住。云雀港（Larkhaven）是南岸的一座港口小镇，约有一百栋手工建模的建筑；
+凯恩威克（Cairnwick）是北面崖上的村庄；草甸之间散布着农场、磨坊和一座信标塔。四分之一的建筑
+都有可以降落的高处：塔楼回廊、屋顶平台、灯塔的走道。降落在那里，交出你携带的包裹，再接下一单。
 
-![Sprinting over the meadow with petals wound into the wake](screenshots/meadow_wake.jpg)
+**试玩：<https://petalwake.non.io/v2>**（需要支持 WebGL2 的桌面浏览器；首次加载约 95 MB）。
+**本仓库的 GitHub Pages 部署：<https://king001gg.github.io/Windborne-Courier/>**
+带城镇之前的第一个版本仍在 <https://petalwake.non.io>。
 
-<p>
-  <img src="screenshots/island.jpg" width="49%" alt="The island from out at sea">
-  <img src="screenshots/sea_spray.jpg" width="49%" alt="Spray torn off the water behind the broom">
-  <img src="screenshots/fjord_waterfall.jpg" width="49%" alt="The fjord and its waterfall">
-  <img src="screenshots/meadow_track.jpg" width="49%" alt="Three passes at three speeds: the faster the pass, the more petals are gone">
-  <img src="screenshots/lighthouse.jpg" width="49%" alt="The lighthouse on its sea stack">
-  <img src="screenshots/stone_circle.jpg" width="49%" alt="Standing stones in the meadow">
-</p>
-
-![Larkhaven from the sea](screenshots/larkhaven_harbour.jpg)
+![疾驰过草甸，花瓣被卷进尾涡](screenshots/meadow_wake.jpg)
 
 <p>
-  <img src="screenshots/larkhaven_square.jpg" width="49%" alt="The market square in Larkhaven">
-  <img src="screenshots/larkhaven_above.jpg" width="49%" alt="The square, the walled orchard and the Crown on its hill">
-  <img src="screenshots/landing_approach.jpg" width="49%" alt="Coming in to land on the Star-gazer's Tower, its gallery lit up">
-  <img src="screenshots/landing_landed.jpg" width="49%" alt="Landed on the Couriers' Guild, over the market square">
-  <img src="screenshots/delivery_beacon.jpg" width="49%" alt="A gold light over the tower the parcel is for">
-  <img src="screenshots/kickflip.jpg" width="49%" alt="A kickflip along the quay">
-  <img src="screenshots/cairnwick.jpg" width="49%" alt="Cairnwick, the village on the northern cliffs">
-  <img src="screenshots/farmstead.jpg" width="49%" alt="A farm and its orchard out in the meadows">
-  <img src="screenshots/place_kettle_pools.jpg" width="49%" alt="The Kettle Pools, one of twelve hidden places">
-  <img src="screenshots/shore_crabs.jpg" width="49%" alt="Crabs on the south beach">
+  <img src="screenshots/island.jpg" width="49%" alt="从海上望去的岛屿">
+  <img src="screenshots/sea_spray.jpg" width="49%" alt="扫帚身后被撕起的水沫">
+  <img src="screenshots/fjord_waterfall.jpg" width="49%" alt="峡湾与它的瀑布">
+  <img src="screenshots/meadow_track.jpg" width="49%" alt="同一路线飞了三遍、三种速度：飞得越快，花瓣掉得越多">
+  <img src="screenshots/lighthouse.jpg" width="49%" alt="立在海蚀柱上的灯塔">
+  <img src="screenshots/stone_circle.jpg" width="49%" alt="草甸中的立石">
 </p>
 
-## Controls
+![从海上望去的云雀港](screenshots/larkhaven_harbour.jpg)
+
+<p>
+  <img src="screenshots/larkhaven_square.jpg" width="49%" alt="云雀港的集市广场">
+  <img src="screenshots/larkhaven_above.jpg" width="49%" alt="广场、带围墙的果园，以及山丘上的王冠">
+  <img src="screenshots/landing_approach.jpg" width="49%" alt="正在进场，准备降落在灯火通明的观星者之塔回廊上">
+  <img src="screenshots/landing_landed.jpg" width="49%" alt="降落在集市广场上空的信使公会">
+  <img src="screenshots/delivery_beacon.jpg" width="49%" alt="包裹目标塔楼上空的金色光芒">
+  <img src="screenshots/kickflip.jpg" width="49%" alt="沿着码头来一个踢翻（kickflip）">
+  <img src="screenshots/cairnwick.jpg" width="49%" alt="北面崖上的村庄凯恩威克">
+  <img src="screenshots/farmstead.jpg" width="49%" alt="草甸远处的农场与果园">
+  <img src="screenshots/place_kettle_pools.jpg" width="49%" alt="壶潭（Kettle Pools），十二处隐秘之地之一">
+  <img src="screenshots/shore_crabs.jpg" width="49%" alt="南面沙滩上的螃蟹">
+</p>
+
+## 操作
 
 | | |
 |---|---|
-| <kbd>W</kbd> <kbd>S</kbd> or <kbd>↑</kbd> <kbd>↓</kbd> | dive, climb |
-| <kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> | bank |
-| <kbd>Shift</kbd> | ride the gust (boost) |
-| <kbd>Space</kbd> | ease up (brake) |
-| <kbd>Space</kbd> <kbd>Space</kbd> | land, when a landing place lights up near you; <kbd>Space</kbd> again to take off |
-| <kbd>Q</kbd> | kickflip, once you have caught ten wind seeds |
-| <kbd>J</kbd> | the journal of treasures found |
-| Mouse | click the view to steer with it; left button boosts, right button brakes |
-| <kbd>C</kbd> | camera: chase, low, far |
-| <kbd>I</kbd> | invert pitch |
-| <kbd>P</kbd> | hide the HUD |
-| <kbd>M</kbd> | mute |
-| Gamepad | left stick steers, right trigger or A boosts, left trigger or B brakes |
+| <kbd>W</kbd> <kbd>S</kbd> 或 <kbd>↑</kbd> <kbd>↓</kbd> | 俯冲、爬升 |
+| <kbd>A</kbd> <kbd>D</kbd> 或 <kbd>←</kbd> <kbd>→</kbd> | 侧倾 |
+| <kbd>Shift</kbd> | 乘风（加速） |
+| <kbd>Space</kbd> | 放缓（刹车） |
+| <kbd>Space</kbd> <kbd>Space</kbd> | 附近有降落点亮起时降落；再按一次 <kbd>Space</kbd> 起飞 |
+| <kbd>E</kbd> | 在降落点或低空慢速时下地走路；步行时骑上扫帚 |
+| 步行 | <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 走动，<kbd>Shift</kbd> 跑，<kbd>Space</kbd> 跳，鼠标看，按住 <kbd>Alt</kbd> 自由环视，<kbd>E</kbd> 骑上扫帚 |
+| <kbd>Q</kbd> | 踢翻（kickflip），接住十颗风之种子后可用 |
+| <kbd>J</kbd> | 已寻获宝物的日志 |
+| 鼠标 | 点击视野即可用它驾驶；左键加速，右键刹车 |
+| <kbd>C</kbd> | 摄像机：追尾、低机位、远机位 |
+| <kbd>Alt</kbd> | 按住自由环视（飞行与步行通用）；飞行时松开回到追尾 |
+| <kbd>I</kbd> | 反转俯仰 |
+| <kbd>P</kbd> | 隐藏 HUD |
+| <kbd>F</kbd> | 拍照，把当前画面保存为 PNG（HUD 不会出现在照片里） |
+| <kbd>M</kbd> | 放大/收起地图 |
+| <kbd>N</kbd> | 静音 |
+| 手柄 | 左摇杆驾驶/走动，右扳机或 A 键加速，左扳机或 B 键刹车/跳，X 踢翻，Y 下地/骑上，右摇杆看（步行） |
 
-There is no way to fail. A dive rounds itself out and lands with a bounce, walls push you off, and
-the wind turns you home if you wander too far out to sea. Glowing wind seeds are scattered along
-the island's best lines; catching one tops up the gust.
+游戏没有失败。俯冲会自动改平，落地弹跳一下；墙壁会把你推开；飞得太远时，风会把你吹回家。
+发光的风之种子散落在岛上最好的航线上，接住一颗就能补上一截疾风。
 
-There is always one parcel to deliver. A gold light stands over the tower it is for, and the
-compass points the way: sometimes a hop across town, sometimes a flight to the other end of the
-island. Twelve odd places are hidden around the coast and the hills, each with its own plants and
-a treasure to find; the journal keeps hints for the ones you have not found. Down on the shore,
-the rocks are crusted with barnacles and the crabs run for it when you come by.
+永远只有一个待送的包裹。目标塔楼上空悬着一道金光，罗盘指向那里：有时只是在小镇里跳一跳，
+有时要飞到岛的另一端。海岸与丘陵之间藏着十二处隐秘之地，每处都有自己的植物和一件宝物；
+日志会为尚未找到的地方保留提示。到了岸边，礁石上结满藤壶，你经过时螃蟹会四散奔逃。
 
-## Run it locally
+## 两种玩法
 
-There is no build step: the page loads ES modules straight from `src/`.
+标题界面提供两个入口：
+
+- **信使生涯**：章节式闯关。序章至第五章，共 12 条主线与 5 个章节挑战；每关有星级、计时与结算。章节内可以在已解锁区域自由飞、接无限配送；未解锁区域会被“未授权空域”的阵风推回。
+- **自由探索**：整座岛从一开局开放，保留无限配送、风种、宝物与日志，没有任何章节门禁。
+
+信使生涯的章节进度独立保存；日志、宝物与踢翻解锁在两个模式之间共享。
+
+## 落地走路
+
+降落在降落点，或者低空慢速贴近地面时按 `E`，她会从扫帚上下来。步行时可以沿着街道、屋顶、
+草甸和海滩走；站立模型自带扫帚，所以按 `E` 随时都能在原地骑回去继续飞。
+
+步行使用第三人称镜头：`WASD` 走动、`Shift` 跑、`Space` 跳、鼠标/右摇杆看。地形与屋顶高度、
+建筑、树木和巨石都会挡住去路；走进深水、爬上过陡的山坡则会被拦住。任务进行中不会下地，
+自由探索与信使生涯的任务间隙都可以。
+
+站立模型本身没有骨骼，走路动作是在顶点着色器里做的：大腿从髋部前后摆、膝盖在脚向前时弯曲、
+空闲的右臂反向摆动，再加上身体的起伏、侧摆和前倾；步频由实际地面速度与步幅绑定，跑动时加快。
+背包和扫帚用弹簧阻尼做次级滞后/晃动；花草会按地形法线生长，并在她周围向两侧拨开；下坡时脚踝也会按横向坡面做贴地修正。
+
+## 在本地运行
+
+没有构建步骤：页面直接从 `src/` 加载 ES 模块。
 
 ```bash
 python3 tools/serve.py
 ```
 
-Then open <http://localhost:6280>. Any static file server works just as well (it has to be served
-over HTTP; opening `index.html` from disk will not load the modules).
+然后打开 <http://localhost:6280>。任何静态文件服务器都可以（必须通过 HTTP 提供；直接从磁盘
+打开 `index.html` 无法加载模块）。
 
-Options in the URL: `?q=low|medium|high` sets the meadow density, `?dpr=1.5` sets the pixel ratio,
-`?noscale` turns off the automatic resolution scaling, `?play` skips the title screen.
+URL 参数：`?q=low|medium|high` 设置草甸密度，`?dpr=1.5` 设置像素比，`?noscale` 关闭自动
+分辨率缩放，`?play` 跳过标题画面。
 
-It has been developed and checked in Chrome only.
+只在 Chrome 中开发和验证过。
 
-## How it works
+## 工作原理
 
-Everything is vanilla JavaScript on [three.js](https://threejs.org) r187 (WebGL2), with custom
-shaders for nearly all of it.
+全部是原生 JavaScript，基于 [three.js](https://threejs.org) r187（WebGL2），几乎一切都用
+自定义着色器。
 
-- **The wake** ([src/fx/vortex.js](src/fx/vortex.js)). A ring of 256 cross-sections is laid down
-  behind the broom, each holding a counter-rotating pair of vortex cores. The cores drive each
-  other and their mirror images under the ground, so the pair sinks and then runs apart along the
-  deck; they fatten and weaken with age, drift on the wind, and are shed unsteadily so no two
-  stretches are alike. The ring starts tight at the broom and opens up behind it.
-- **What the wake does.** Particles (petals, leaves, spray, grit) sample the vortices on the CPU
-  ([src/fx/particles.js](src/fx/particles.js), [src/fx/windfx.js](src/fx/windfx.js)). The same
-  trail is drawn as a ribbon into two top-down maps: a scrolling field that grass, flowers, trees
-  and water read to lean, thrash and foam ([src/fx/wake.js](src/fx/wake.js)), and an island-wide
-  map of how many petals each spot has lost ([src/fx/strip.js](src/fx/strip.js)).
-- **The meadow** ([src/world/meadow.js](src/world/meadow.js)). Grass and flowers are placed on the
-  GPU around the camera. Flowers form one continuous field that thins by rank with distance, and
-  drop their petals one at a time as the map above fills in.
-- **The island** ([src/world/terrain.js](src/world/terrain.js),
-  [tools/terrain/bake.py](tools/terrain/bake.py)). A 6 km square heightfield, 4096 samples a side,
-  baked offline: stratified sea cliffs, a fjord, droplet erosion, a river and its waterfall, flower
-  drifts, and the light and shadow maps. It is drawn as a CDLOD quadtree with stochastic texture
-  sampling to hide tiling.
-- **Sea, river, sky** ([src/world/water.js](src/world/water.js),
-  [src/world/river.js](src/world/river.js), [src/world/clouds.js](src/world/clouds.js)). Gerstner
-  swell with shore surf and reflections; ray-marched clouds baked into a sky texture at load.
-- **The towns** ([src/world/town.js](src/world/town.js), [tools/town](tools/town)). Every building
-  is a short Python script that models it in Blender with a small kit of parts (walls with real
-  openings, stepped-course roofs, galleries, chimneys, signs): see
-  [tools/town/README.md](tools/town/README.md). A layout script seats them along hand-drawn
-  streets, the terrain is cut and filled to suit (the quay, the harbour basin, the moles), and the
-  lot is packed into quantised chunks with three levels of detail, a baked sun shadow map per
-  town, and a height grid for collisions.
-- **Errands** ([src/game](src/game)). Landing places, the approach and the dismount, deliveries,
-  and the kickflip.
-- **Hidden places and shore life** ([src/world/places.js](src/world/places.js),
-  [src/world/shore.js](src/world/shore.js)). Twelve dressed sites with a treasure each; barnacles,
-  weed and crabs along the coast.
-- **Flight and camera** ([src/player/flight.js](src/player/flight.js),
-  [src/player/camera.js](src/player/camera.js)). An arcade model tuned for skimming; the chase
-  camera closes in when you slow down and pulls back when you sprint.
-- **Frame** ([src/core/pipeline.js](src/core/pipeline.js)). HDR with MSAA, camera motion blur with
-  the rider and particles drawn sharp on top, bloom, god rays, a light lens pass and tonemapping.
-- **Sound** ([src/audio/audio.js](src/audio/audio.js)). Synthesised in the browser; no audio files.
+- **尾涡**（[src/fx/vortex.js](src/fx/vortex.js)）。扫帚身后铺下一圈 256 个横截面，每个横截面
+  都包含一对反向旋转的涡核。涡核彼此驱动，也受地面之下的镜像驱动，因此这对涡核先下沉，再沿着
+  地面向两侧跑开；它们随时间变粗、变弱，随风漂移，并且脱落得不平稳，所以没有两段尾迹是一样的。
+  这个环在扫帚处收得很紧，向后逐渐张开。
+- **尾涡的作用。** 粒子（花瓣、树叶、水沫、砂砾）在 CPU 上采样涡旋
+  （[src/fx/particles.js](src/fx/particles.js)、[src/fx/windfx.js](src/fx/windfx.js)）。同一条
+  尾迹还作为一条带状物画进两张俯视地图：一张滚动场，草、花、树和水读取它来倾斜、摇摆和泛起白沫
+  （[src/fx/wake.js](src/fx/wake.js)）；另一张是全岛范围的落瓣图，记录每个地点掉了多少花瓣
+  （[src/fx/strip.js](src/fx/strip.js)）。
+- **草甸**（[src/world/meadow.js](src/world/meadow.js)）。草和花在摄像机周围的 GPU 上放置。
+  花构成一片连续的原野，随距离按等级稀疏，并随着上面那张图逐渐填满而一片片掉瓣。
+- **岛屿**（[src/world/terrain.js](src/world/terrain.js)、
+  [tools/terrain/bake.py](tools/terrain/bake.py)）。一个 6 公里的方形高度场，每边 4096 个采样，
+  离线烘焙：分层海崖、一道峡湾、液滴侵蚀、一条河及其瀑布、花丛带，以及光照与阴影贴图。
+  用 CDLOD 四叉树绘制，并以随机纹理采样掩盖平铺感。
+- **海、河与天空**（[src/world/water.js](src/world/water.js)、
+  [src/world/river.js](src/world/river.js)、[src/world/clouds.js](src/world/clouds.js)）。Gerstner
+  涌浪，带岸边碎浪与反射；光线步进的云在加载时烘焙进天空纹理。
+- **城镇**（[src/world/town.js](src/world/town.js)、[tools/town](tools/town)）。每栋建筑都是一个
+  简短的 Python 脚本，用一小套零件在 Blender 里建模（带真实开口的墙、阶梯式屋顶、回廊、烟囱、
+  招牌）：见 [tools/town/README.md](tools/town/README.md)。布局脚本把它们安放在手绘的街道旁，
+  地形随之被挖填（码头、港池、防波堤），整片地块再被压进量化的分块中，带三级细节、每座城镇一张
+  烘焙的太阳阴影图，以及用于碰撞的高度网格。
+- **差事**（[src/game](src/game)）。降落点、进近与下帚、递送，以及踢翻（kickflip）。
+- **信使生涯**（[src/game/campaign.js](src/game/campaign.js)、[src/missions](src/missions)）。章节、航线、星级、结算、检查点、区域风墙与存档；自由探索仍走原来的无限配送循环。
+- **小地图与航线**（[src/ui/minimap.js](src/ui/minimap.js)）。整岛高度场烘焙成俯视海图，放在右上角委托文字下方，显示玩家朝向、城镇、当前目标与任务航线；自由探索时显示快递目标与最近风种。按 `M` 放大为暂停的大地图，按 `M`/`Esc` 收起；按 `P` 隐藏 HUD 时小地图一并隐藏。
+- **落地走路**（[src/player/walk.js](src/player/walk.js)、[src/player/walkcamera.js](src/player/walkcamera.js)、[src/player/spring.js](src/player/spring.js)）。第三人称角色控制器：地形/屋顶/码头的合成高度、台阶与坡面、道具碰撞、跳跃、步行相机与原地骑回；站立模型自带扫帚，腿/膝盖/手臂的步态由顶点着色器程序化驱动，背包与扫帚的滞后/晃动由弹簧阻尼驱动；花草按地形法线生长，并在她周围分开。
+- **隐秘之地与岸边生灵**（[src/world/places.js](src/world/places.js)、
+  [src/world/shore.js](src/world/shore.js)）。十二处布置好的隐秘之地，各有一件宝物；沿岸有藤壶、
+  海草和螃蟹。
+- **飞行与摄像机**（[src/player/flight.js](src/player/flight.js)、
+  [src/player/camera.js](src/player/camera.js)）。一个为贴地掠行调校的街机模型；追尾镜头在你减速
+  时拉近，冲刺时拉远。按住 `Alt` 时鼠标脱离驾驶、改为绕着她自由环视，松开后镜头缓回追尾；
+  步行时同样可以按住 `Alt` 环视，此时移动方向保持按下前的朝向，松开后恢复为镜头相对移动。
+- **拍照**（[src/game/photo.js](src/game/photo.js)）。按 `F` 把当前画面保存为带时间戳的 PNG：
+  快门白闪、HUD 短暂退场；照片只包含 3D 画面（HUD 在网页层，本来就不会被截进去）。`C` 仍然
+  只负责切换镜头。
+- **画面**（[src/core/pipeline.js](src/core/pipeline.js)）。HDR 与 MSAA，摄像机运动模糊（骑手与
+  粒子保持清晰，绘制在上层），泛光，神光，一次镜头光晕处理，以及色调映射。
+- **声音**（[src/audio/audio.js](src/audio/audio.js)）。在浏览器中合成；没有音频文件。
 
-## Layout
+## 目录结构
 
 ```
-index.html          the page, the title screen and the HUD
-src/                the game
-  core/             shared uniforms, the frame pipeline
-  world/            terrain, meadow, water, river, sky, clouds, props, seeds, towns, places, shore
-  player/           flight model, camera, input, the rider
-  game/             landing, deliveries, the kickflip
-  ui/               the journal
-  fx/               wake vortices, wake maps, particles, wind effects
-  shaders/          GLSL shared by every material
-  audio/            procedural sound
-assets/             what the game loads: baked terrain, models, textures
-vendor/three/       three.js r187, copied unmodified from the npm package
+index.html          页面、标题画面与 HUD
+src/                游戏本体
+  core/             共享 uniform、帧管线
+  world/            地形、草甸、水、河流、天空、云、道具、种子、城镇、地点、岸边
+  player/           飞行模型、摄像机、输入、骑手
+  game/             降落、递送、踢翻、信使生涯
+  missions/         闯关任务、章节与区域数据
+  ui/               日志、任务书、简报、结算与小地图
+  fx/               尾涡、尾迹地图、粒子、风效
+  shaders/          所有材质共用的 GLSL
+  audio/            程序化声音
+assets/             游戏加载的内容：烘焙地形、模型、纹理
+vendor/three/       three.js r187，未作修改地从 npm 包复制
 tools/
-  serve.py          dev server (no caching, optional frame capture)
-  terrain/bake.py   builds everything in assets/terrain
-  town/             the building kit, one script per building, layout, terrain fitting, packing
-  shore/            builds the little kit of shells, weed, boulders and crabs
-  places/           lays out the hidden places
-  gen/              concept art, models and materials from fal and Meshy
-  blender/          turns generated meshes into game assets
+  serve.py          开发服务器（无缓存，可选帧捕获）
+  terrain/bake.py   构建 assets/terrain 中的全部内容
+  town/             建筑套件、每栋建筑一个脚本、布局、地形适配、打包
+  shore/            构建贝壳、海草、巨石与螃蟹的小套件
+  places/           布置隐秘之地
+  gen/              来自 fal 与 Meshy 的概念图、模型与材质
+  blender/          把生成的网格转成游戏资源
 screenshots/
 ```
 
-## Rebuilding the island
+## 重建岛屿
 
-The world is defined in `tools/terrain/bake.py`; change it there, not in the game.
+世界定义在 `tools/terrain/bake.py` 里；要改就改那里，不要改游戏代码。
 
 ```bash
 python3 -m venv tools/.venv
@@ -170,54 +195,49 @@ tools/.venv/bin/pip install -r tools/requirements.txt
 tools/.venv/bin/python tools/terrain/bake.py 4096 --keep-props
 ```
 
-A bake takes a little over a minute. `--keep-props` keeps trees, stones and boulders where they
-are; leave it off to scatter them afresh.
+一次烘焙要一分多钟。`--keep-props` 保留树木、石块与巨石的原有位置；去掉它就会重新散布。
 
-## Rebuilding the towns
+## 重建城镇
 
-Buildings and street furniture are modelled by the scripts in `tools/town/buildings` and
-`tools/town/props`, run inside Blender (5.2):
+建筑与街道设施由 `tools/town/buildings` 和 `tools/town/props` 里的脚本建模，在 Blender（5.2）
+中运行：
 
 ```bash
 /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/town/make.py -- h_inn --render --blend
 ```
 
-That writes the mesh the game uses to `art/town/build`, a preview picture and a `.blend` file to
-open. `tools/town/layout.py` says where everything stands. After changing either:
+这会把游戏使用的网格写到 `art/town/build`，另有一张预览图和一份可打开的 `.blend` 文件。
+`tools/town/layout.py` 规定每样东西站在哪里。改动其中任一之后：
 
 ```bash
 tools/town/build.sh
 ```
 
-plans the lots, fits the ground and packs `assets/town`. `MODELS=1 tools/town/build.sh` runs every
-building script through Blender first (a few minutes), which a fresh clone needs once since
-`art/` is not in the repository. Fitting the ground always starts from the untouched island bake,
-kept in `art/terrain_base`; on a fresh clone, bake the island first (above) so that the copy it
-takes is a clean one.
+它会规划地块、适配地面并打包 `assets/town`。`MODELS=1 tools/town/build.sh` 会先用 Blender 跑一遍
+所有建筑脚本（几分钟）；全新克隆的仓库需要跑一次，因为 `art/` 不在仓库里。适配地面总是从未经
+改动的那次岛屿烘焙开始，它保存在 `art/terrain_base`；在全新克隆的仓库上，请先烘焙岛屿（见上），
+这样它复制到的那份才是干净的。
 
-## Regenerating the art
+## 重新生成美术资源
 
-The rider, the trees and stones, and the pieces of the hidden places were generated, not modelled by hand: concept images from fal
-(`nano-banana-pro`), meshes from Meshy (`meshy-7.1`, image to 3D), ground and rock materials from
-fal (`patina`), then cleaned up, weighted for wind and exported with the Blender scripts. The
-scripts in `tools/gen` read `FAL_KEY` and `MESHY_API_KEY` from the environment. Their raw output
-goes to `art/`, which is not in this repository (it is about 250 MB); the processed results in
-`assets/` are.
+骑手、树木与石块，以及隐秘之地的各个部件都是生成的，而非手工建模：概念图来自 fal
+（`nano-banana-pro`），网格来自 Meshy（`meshy-7.1`，图生 3D），地面与岩石材质来自 fal
+（`patina`），随后清理、做风力权重，并用 Blender 脚本导出。`tools/gen` 中的脚本从环境变量读取
+`FAL_KEY` 与 `MESHY_API_KEY`。它们的原始输出写到 `art/`，不在本仓库中（约 250 MB）；处理后的
+结果放在 `assets/`，那是在仓库里的。
 
-## License and credits
+## 许可证与致谢
 
-Petalwake is released under the MIT License: see [LICENSE](LICENSE).
+Petalwake 以 MIT 许可证发布：见 [LICENSE](LICENSE)。
 
-- [three.js](https://threejs.org) r187, MIT. See [vendor/three/LICENSE](vendor/three/LICENSE).
-  It bundles the meshoptimizer decoder (MIT, Arseny Kapoulkine).
-- Fraunces and Karla, loaded from Google Fonts, SIL Open Font License.
-- Models and materials generated with [Meshy](https://www.meshy.ai) and [fal](https://fal.ai).
+- [three.js](https://threejs.org) r187，MIT。见 [vendor/three/LICENSE](vendor/three/LICENSE)。
+  它捆绑了 meshoptimizer 解码器（MIT，Arseny Kapoulkine）。
+- Fraunces 与 Karla，从 Google Fonts 加载，SIL Open Font License。
+- 模型与材质由 [Meshy](https://www.meshy.ai) 和 [fal](https://fal.ai) 生成。
 
-## How it was made
+## 它是如何做出来的
 
-Petalwake was built in a day with [Claude Code](https://claude.com/claude-code) (Claude Fable 5.2)
-from a short brief and a reference clip for the mood, then tuned over a few rounds of play-testing
-notes. The towns, the deliveries, the hidden places and the shore life were added the next day,
-with the buildings modelled by a handful of helper agents working two at a time. The code, the
-shaders, the terrain bake and the asset pipeline were written by the model; the art was generated
-with the services credited above, apart from the buildings, which are modelled in code.
+Petalwake 用一天时间、借助 [Claude Code](https://claude.com/claude-code)（Claude Fable 5.2）做成，
+起点是一份简短的说明和一段用于定调性的参考视频，随后又根据几轮试玩笔记调校。城镇、递送、隐秘
+之地与岸边生灵是第二天加上的，建筑由几个助手智能体两两并行建模。代码、着色器、地形烘焙与资源
+管线由模型编写；美术资源用上面列出的服务生成，建筑除外——建筑是用代码建模的。

@@ -25,7 +25,7 @@ export class Hud {
     e.job.hidden = !name;
     if (!name) return;
     e.jobName.textContent = name;
-    if (e.jobSpot) e.jobSpot.textContent = spot ? ` · ${spot}` : '';
+    if (e.jobSpot) e.jobSpot.textContent = spot && spot !== name ? ` · ${spot}` : '';
     if (e.jobCount) e.jobCount.textContent = count;
     // a little flourish when it changes
     e.job.classList.remove('fresh');

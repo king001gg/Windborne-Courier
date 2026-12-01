@@ -2,8 +2,8 @@
  "places": [
   {
    "id": "blossom_sister",
-   "name": "The Blossom Sister",
-   "hint": "One of the Sisters, north of the shale coast, wears pink in every season.",
+   "name": "花之姊妹",
+   "hint": "姊妹岩中有一座，在页岩海岸以北，一年四季都披着粉色。",
    "pos": [
     -955.0,
     71.76,
@@ -157,8 +157,8 @@
    ],
    "treasure": {
     "id": "unspilled_cup",
-    "name": "The Unspilled Cup",
-    "lore": "However the gale howls around the Sister, the tea in this cup has never so much as rippled.",
+    "name": "未洒之杯",
+    "lore": "无论狂风在姊妹岩周围怎样呼啸，这只杯里的茶从未泛起一丝涟漪。",
     "model": "teacup",
     "pos": [
      -944.5,
@@ -218,8 +218,8 @@
   },
   {
    "id": "farewell_bridge",
-   "name": "Farewell Bridge",
-   "hint": "Where the river takes its last step before the fall, something purple hangs over the water.",
+   "name": "告别桥",
+   "hint": "河水在跌下瀑布前的最后一步，有紫色的东西悬在水面之上。",
    "pos": [
     -175.7,
     113.54,
@@ -962,8 +962,8 @@
    ],
    "treasure": {
     "id": "rain_thimble",
-    "name": "Thimble of the First Rain",
-    "lore": "Still brimming with the first rain that ever fell on the island. It has been trying to reach the sea ever since.",
+    "name": "初雨顶针",
+    "lore": "至今仍盛满落在岛上的第一场雨。从那时起，它就一直想流进大海。",
     "model": "thimble",
     "pos": [
      -197.38,
@@ -1072,8 +1072,8 @@
   },
   {
    "id": "shipless_mast",
-   "name": "The Shipless Mast",
-   "hint": "On the spine of Lantern Head a mast still flies its colours, with no ship beneath it.",
+   "name": "无舟桅杆",
+   "hint": "灯笼岬的山脊上，一根桅杆仍挂着旗，下面却没有船。",
    "pos": [
     -1466.0,
     145.82,
@@ -1414,8 +1414,8 @@
    ],
    "treasure": {
     "id": "gale_whistle",
-    "name": "The Gale-Whistle",
-    "lore": "Blow it once and the wind remembers your name. Blow it twice and it comes looking for you.",
+    "name": "狂风哨",
+    "lore": "吹一声，风会记住你的名字。吹两声，它会来找你。",
     "model": "whistle",
     "pos": [
      -1475.34,
@@ -1485,8 +1485,8 @@
   },
   {
    "id": "marigold_wreck",
-   "name": "The Wreck of the Marigold",
-   "hint": "A little blue boat came ashore on the Longstrand long ago, and has been in flower ever since.",
+   "name": "金盏花号残骸",
+   "hint": "很久以前，一条蓝色小船漂上长滩，从那以后一直在开花。",
    "pos": [
     -1478.0,
     2.79,
@@ -1876,8 +1876,8 @@
    ],
    "treasure": {
     "id": "tide_knot",
-    "name": "The Seven-Tide Knot",
-    "lore": "Seven tides were tied into this rope by someone who wanted the sea to stay. Nobody has dared to undo it.",
+    "name": "七潮结",
+    "lore": "有人想让大海留下来，于是把七次潮汐系进了这根绳里。至今没人敢解开它。",
     "model": "tide_knot",
     "pos": [
      -1473.65,
@@ -1937,8 +1937,8 @@
   },
   {
    "id": "clock_meadow",
-   "name": "The Clock Meadow",
-   "hint": "In the Westbowl the dandelions have grown taller than a rider, and they still keep the time.",
+   "name": "时钟草甸",
+   "hint": "在西碗谷，蒲公英长得比骑手还高，它们仍在报时。",
    "pos": [
     -1243.0,
     105.06,
@@ -2156,8 +2156,8 @@
    ],
    "treasure": {
     "id": "lost_hour",
-    "name": "The Hour That Got Away",
-    "lore": "A brass hourglass whose sand runs upward, very slowly. Nobody has ever seen it finish.",
+    "name": "溜走的一小时",
+    "lore": "一只黄铜沙漏，沙子从下往上流，流得很慢。从没有人见它流完过。",
     "model": "hourglass",
     "pos": [
      -1243.23,
@@ -2217,8 +2217,8 @@
   },
   {
    "id": "open_hand",
-   "name": "The Open Hand",
-   "hint": "On the western cliffs a hand of stone is still held out to the sea.",
+   "name": "摊开的手",
+   "hint": "西面的悬崖上，一只石手仍朝大海伸着。",
    "pos": [
     -2082.0,
     110.98,
@@ -2420,8 +2420,8 @@
    ],
    "treasure": {
     "id": "storm_marble",
-    "name": "The Storm Marble",
-    "lore": "A glass marble with a thunderstorm the size of a thumbnail inside. The giant lost the game and kept the prize.",
+    "name": "风暴弹珠",
+    "lore": "一颗玻璃弹珠，里面藏着一场只有拇指大的雷暴。巨人输了那局游戏，却留下了奖品。",
     "model": "storm_marble",
     "pos": [
      -2082.27,

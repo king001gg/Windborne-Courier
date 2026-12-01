@@ -109,6 +109,20 @@ export class Strip {
     this._stamp = 0;
   }
 
+  /** Start a campaign mission with the island's flowers untouched again. */
+  clear() {
+    const r = this.renderer;
+    const keepAuto = r.autoClear;
+    r.autoClear = false;
+    r.setRenderTarget(this.rt);
+    r.setClearColor(0x000000, 0);
+    r.clear(true, false, false);
+    r.setRenderTarget(null);
+    r.setClearColor(0x000000, 1);
+    r.autoClear = keepAuto;
+    this.grid.fill(0);
+  }
+
   /** Share of the petals already gone at a point: 0 untouched .. 1 none left. */
   at(x, z) {
     const n = this.n;

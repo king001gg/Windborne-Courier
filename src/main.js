@@ -22,6 +22,11 @@ import { Town } from './world/town.js';
 import { Places } from './world/places.js';
 import { Sound } from './audio/audio.js';
 import { Gameplay } from './game/index.js';
+import { Campaign } from './game/campaign.js';
+import { Photo } from './game/photo.js';
+import { Minimap } from './ui/minimap.js';
+import { Walk } from './player/walk.js';
+import { WalkCamera } from './player/walkcamera.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('view');
@@ -93,7 +98,7 @@ async function boot() {
   U.uTownMask0.value = blank;
   U.uTownMask1.value = blank;
 
-  setLoad(0.08, 'raising the island…');
+  setLoad(0.08, '托起岛屿……');
   const riderLoad = Rider.load(renderer);
   const propsLoad = Props.load();
   const townLoad = Town.load(renderer);
@@ -102,7 +107,7 @@ async function boot() {
   world.add(terrain.mainView.mesh);
   await tick();
 
-  setLoad(0.4, 'sowing the meadows…');
+  setLoad(0.4, '播撒草甸……');
   const meadow = (game.meadow = new Meadow(terrain, params.get('q') || 'high'));
   world.add(meadow.group);
 
@@ -111,7 +116,7 @@ async function boot() {
   const clouds = (game.clouds = new CloudBaker(renderer));
   clouds.begin();
   while (!clouds.done) {
-    setLoad(0.45 + 0.4 * clouds.step(2), 'painting the sky…');
+    setLoad(0.45 + 0.4 * clouds.step(2), '绘制天空……');
     await tick();
   }
   sky.cloudTex.value = clouds.texture;
@@ -136,7 +141,7 @@ async function boot() {
   world.add(places.group);
   pipeline.overlay.add(places.overlay);
 
-  setLoad(0.9, 'waking the broom…');
+  setLoad(0.9, '唤醒扫帚……');
   const rider = (game.rider = await riderLoad);
   pipeline.overlay.add(rider.group, rider.lights);
   pipeline.overlay.environment = sky.bakeEnvironment(renderer);
@@ -168,6 +173,13 @@ async function boot() {
   game.chase.mode = 2;                       // the title screen watches from further back
   game.chase.dist = 14; game.chase.height = 4.2;
   game.gameplay = new Gameplay(game);        // landing pads, deliveries, the kickflip (asleep until game.town exists)
+  game.campaign = new Campaign(game);        // 信使生涯: route book, missions, region gate
+  game.gameplay.campaign = game.campaign;
+  game.gameplay.courier.setPads(game.campaign.courierPads(game.gameplay.open));
+  game.minimap = new Minimap(game);          // the island chart, player arrow and route line
+  game.walk = new Walk(game);                // on foot after landing / hovering low
+  game.walkCamera = new WalkCamera(game);
+  game.photo = new Photo(game);              // F: save the current frame as a PNG
 
   resize();
   setLoad(1);
@@ -175,26 +187,66 @@ async function boot() {
   $('title').querySelector('.bar').hidden = true;
   game.ready = true;
   $('title').classList.remove('loading');
-  $('start').hidden = false;
+  $('modes').hidden = false;
   $('keys').hidden = false;
-  $('start').addEventListener('click', start);
+  $('campaignInfo').textContent = game.campaign.titleInfo();
+  $('startCampaign').addEventListener('click', () => startMode('campaign'));
+  $('startFree').addEventListener('click', () => startMode('free'));
+  $('startCampaign').focus?.();
   if (params.has('debug')) $('title').classList.add('gone');
-  if (params.has('play')) start();
+  if (params.has('campaign')) {
+    startMode('campaign');
+    const mid = params.get('mission');
+    if (mid) game.campaign.startMission(mid, params.has('debug'));
+    else if (params.has('routebook')) game.campaign.openRouteBook(false);
+  } else if (params.has('play')) startMode('free');
   requestAnimationFrame(frame);
 }
 
-function start() {
+function startMode(mode) {
   if (game.state === 'play') return;
+  game.mode = mode;
   game.state = 'play';
   game.input.enabled = true;
+  game.input.pressed.clear();                // keys tapped on the title are not orders on take-off
   game.chase.mode = 0;
   game.chase.orbit = 0;                      // (the title's sidelong view swings round behind her)
   game.sound.start();
   $('title').classList.add('gone');
   $('hud').hidden = false;
-  // (where the lock is refused - an embedded frame, say - the keyboard still flies the broom)
-  canvas.requestPointerLock?.()?.catch?.(() => {});
+  if (mode === 'free') {
+    placeFreeStart();
+    // (where the lock is refused - an embedded frame, say - the keyboard still flies the broom)
+    canvas.requestPointerLock?.()?.catch?.(() => {});
+  } else {
+    // (the campaign opens its route book or brief, which owns the pointer until a mission starts)
+    game.campaign.enter();
+  }
 }
+
+const FREE_KEY = 'petalwake.free.v1';
+function loadFreeSpot() {
+  try { return JSON.parse(localStorage.getItem(FREE_KEY) || 'null'); } catch { return null; }
+}
+function placeFreeStart() {
+  const s = loadFreeSpot();
+  if (s && Number.isFinite(s.x) && Number.isFinite(s.z)) {
+    game.fly(s.x, s.z, Math.max(6, Number(s.agl) || 8), Number(s.yaw) || 0, SPEEDS.CRUISE);
+    return;
+  }
+  const pad = game.town?.pads?.find((p) => p.building === 'm_couriers');
+  if (pad) game.fly(pad.pos.x, pad.pos.z, 12, ((pad.yaw || 0) * 180) / Math.PI, SPEEDS.CRUISE);
+}
+function saveFreeSpot() {
+  if (game.mode !== 'free' || !game.flight) return;
+  try {
+    localStorage.setItem(FREE_KEY, JSON.stringify({
+      x: game.flight.pos.x, z: game.flight.pos.z, agl: game.flight.agl,
+      yaw: (game.flight.yaw * 180) / Math.PI,
+    }));
+  } catch { /* session only */ }
+}
+window.addEventListener('beforeunload', saveFreeSpot);
 
 // ---------------------------------------------------------------------------------- loop
 let last = 0;
@@ -229,6 +281,7 @@ function frame(now) {
   autoScale(raw);
   if (!game.paused) step(dt);
   render(dt);
+  game.photo?.afterFrame();       // capture in the same task as the draw, before the buffer clears
 }
 
 /** Where the title screen's broom circles: round the main town when there is one. */
@@ -266,7 +319,30 @@ function advance(dt, ctl) {
   const t = game.time;
   const { flight, rider, chase, terrain, wake, fx, vortex } = game;
   game.gameplay.update(dt, ctl);             // may take the broom over (flight.auto) to land it
+
+  // on foot: the flight state is a proxy for the player position; the walk camera and rider follow
+  if (game.walk?.active) {
+    const cam = game.walkCamera, input = game.input;
+    cam.look(dt, input);
+    game.walk.update(dt, input, cam.moveYaw);
+    if (game.walk.active) {
+      cam.follow(dt, game.walk);
+      game.fov = cam.fovOut;
+      rider.update(dt, t, flight, terrain);
+      game.river.update(dt, fx.sprites, camera.position, fx.sunTint(rider.sunVis));
+      game.places.update(dt, flight, t);
+      game.town.ambient(dt, fx, camera);
+      game.shore?.update(dt, flight, t);
+      U.uRider.value.set(flight.pos.x, flight.pos.y, flight.pos.z, flight.speed);
+      U.uRiderVel.value.copy(flight.vel);
+      pipeline.params.speed = 0;
+      game.onStep?.(dt);
+      return;
+    }
+  }
+
   flight.update(dt, ctl, t);
+  game.campaign?.afterFlight(dt);            // low-flight score, hard impacts, the soft region gate
   rider.update(dt, t, flight, terrain);
   if (flight.touchdown > 0) fx.slam(flight, flight.touchdown, rider.sunVis);
   // the wake: step the vortex simulation, then let it blow over the ground field
@@ -275,6 +351,21 @@ function advance(dt, ctl) {
   // (the title screen's self-flying broom leaves the meadow as it found it)
   if (game.state === 'play' || params.has('debug')) game.strip.update(dt);
   if (!game.freeCam) {
+    // hold Alt: the mouse orbits the view around her instead of steering; release eases back
+    const inp = game.input;
+    const canLook = inp?.freeLook && !game.walk?.active && !game.gameplay?.landing?.busy;
+    if (canLook) {
+      const sens = inp.sens;
+      chase.orbit = THREE.MathUtils.clamp(chase.orbit + inp.freeDX * sens, -2.8, 2.8);
+      chase.orbitPitch = THREE.MathUtils.clamp(chase.orbitPitch - inp.freeDY * sens, -0.9, 0.9);
+      chase.freeK = Math.min(1, chase.freeK + dt * 7);
+    } else {
+      const k = 1 - Math.exp(-dt * 7);
+      chase.orbit += (0 - chase.orbit) * k;
+      chase.orbitPitch += (0 - chase.orbitPitch) * k;
+      chase.freeK = Math.max(0, chase.freeK - dt * 6);
+    }
+    if (inp) { inp.freeDX = 0; inp.freeDY = 0; }
     chase.update(dt, t, (x, z) => flight.surfaceAt(x, z, t));
     game.fov = chase.fovOut;
   }
@@ -304,9 +395,9 @@ function advance(dt, ctl) {
     fx.burst(got.x, got.y, got.z, 90, _sp[1], 0.3 + 0.7 * rider.sunVis, 9);
     flight.gust = Math.min(1, flight.gust + 0.4);
     $('seedCount').textContent = n;
-    if (n === total) toast('every seed caught — the whole island is on the wind');
-    else if (n === 1) toast('a wind seed — there are more out there');
-    else if (n % 6 === 0) toast(`${total - n} seeds still adrift`);
+    if (n === total) toast('所有种子都已接住——整座岛都乘风而起');
+    else if (n === 1) toast('一颗风之种子——外面还有更多');
+    else if (n % 6 === 0) toast(`还有 ${total - n} 颗种子在风中飘荡`);
   }
   game.places.update(dt, flight, t);
   game.town.ambient(dt, fx, camera);
@@ -323,10 +414,11 @@ function step(dt) {
   const { input, chase } = game;
   input.update(dt);
   if (game.state === 'play') {
-    if (input.take('KeyC')) toast(`camera · ${chase.next()}`);
-    if (input.take('KeyI')) { input.invert = !input.invert; toast(input.invert ? 'pitch inverted' : 'pitch normal'); }
+    if (input.take('KeyC') && !game.walk?.active) toast(`摄像机 · ${chase.next()}`);
+    if (input.take('KeyI') && !game.walk?.active) { input.invert = !input.invert; toast(input.invert ? '俯仰已反转' : '俯仰正常'); }
     if (input.take('KeyP')) $('hud').classList.toggle('quiet');
-    if (input.take('KeyM')) toast(game.sound.toggleMute() ? 'sound off' : 'sound on');
+    if (input.take('KeyF')) game.photo?.take();
+    if (input.take('KeyN')) toast(game.sound.toggleMute() ? '声音关闭' : '声音开启');
   }
   advance(dt, game.override || (game.state === 'play' ? input : autopilot()));
   applyFov();
@@ -380,26 +472,27 @@ function placeName() {
   const ground = T.heightAt(p.x, p.z);
   const town = game.town.nameAt(p.x, p.z);
   if (town) return town;
-  if (Math.hypot(p.x - m.peak[0], p.z - m.peak[2]) < 240 && p.y > m.peak[1] - 110) return "Wren's Crown";
+  if (Math.hypot(p.x - m.peak[0], p.z - m.peak[2]) < 240 && p.y > m.peak[1] - 110) return '鹪鹩冠';
   for (let i = 0; i < m.fjord.length - 1; i++) {
     const a = m.fjord[i], b = m.fjord[i + 1];
     const dx = b[0] - a[0], dz = b[1] - a[1];
     const t = Math.max(0, Math.min(1, ((p.x - a[0]) * dx + (p.z - a[1]) * dz) / (dx * dx + dz * dz)));
-    if (Math.hypot(p.x - a[0] - dx * t, p.z - a[1] - dz * t) < a[2] + 30 && p.y < 170) return 'Hollowmere Sound';
+    if (Math.hypot(p.x - a[0] - dx * t, p.z - a[1] - dz * t) < a[2] + 30 && p.y < 170) return '幽湖湾';
   }
   if (ground < 0.5) {
-    if (Math.hypot(p.x - m.lagoon[0], p.z - m.lagoon[1]) < m.lagoon[2] + 120) return 'Lace Bay';
-    for (const s of m.stacks) if (Math.hypot(p.x - s[0], p.z - s[1]) < 190) return 'The Sisters';
-    return p.z < -900 ? 'The Shale Coast' : 'The Open Blue';
+    if (Math.hypot(p.x - m.lagoon[0], p.z - m.lagoon[1]) < m.lagoon[2] + 120) return '蕾丝湾';
+    for (const s of m.stacks) if (Math.hypot(p.x - s[0], p.z - s[1]) < 190) return '姊妹岩';
+    return p.z < -900 ? '页岩海岸' : '蔚蓝外海';
   }
-  if (Math.hypot(p.x - m.mountain[0], p.z - m.mountain[1]) < 950 && ground > 165) return 'Mount Wren';
-  if (ground < 5) return 'Longstrand';
-  if (p.x < -950 && p.z < -500) return 'Lantern Head';
-  if (p.z < -330) return 'Cosmos Down';
-  if (p.x < -700) return 'The Westbowl';
-  return 'Southmeadow';
+  if (Math.hypot(p.x - m.mountain[0], p.z - m.mountain[1]) < 950 && ground > 165) return '鹪鹩山';
+  if (ground < 5) return '长滩';
+  if (p.x < -950 && p.z < -500) return '灯笼岬';
+  if (p.z < -330) return '波斯菊坡';
+  if (p.x < -700) return '西碗谷';
+  return '南草甸';
 }
 function hud(dt) {
+  game.minimap?.update(dt);
   if (toastTimer > 0 && (toastTimer -= dt) <= 0) $('toast').classList.remove('show');
   hudAcc += dt;
   if (hudAcc < 0.066) return;
@@ -447,6 +540,7 @@ game.view = (x, y, z, yaw = 0, pitch = 0) => {
 game.viewAGL = (x, agl, z, yaw = 0, pitch = 0) => game.view(x, Math.max(game.terrain.heightAt(x, z), 0) + agl, z, yaw, pitch);
 /** Put the rider somewhere and let the chase camera follow again. */
 game.fly = (x, z, agl = 6, yawDeg = 0, speed = SPEEDS.CRUISE, pitchDeg = 0) => {
+  game.walk?.cancel();
   game.freeCam = false;
   game.wake.reset();
   game.vortex.reset();
@@ -502,5 +596,5 @@ game.shot = async (name = 'shot', w = 1920, h = 1080, steps = 2, dt = 1 / 60) =>
 
 boot().catch((e) => {
   console.error(e);
-  $('loadStatus').textContent = `failed to load: ${e.message}`;
+  $('loadStatus').textContent = `加载失败：${e.message}`;
 });
