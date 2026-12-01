@@ -24,14 +24,22 @@ h1 {
   font-size: clamp(64px, 11vw, 168px); line-height: 0.95; letter-spacing: -0.02em;
   text-shadow: 0 2px 40px rgba(10, 30, 60, 0.45);
 }
-.bar { width: min(280px, 60vw); height: 2px; margin: 34px auto 12px; background: rgba(255, 255, 255, 0.18); overflow: hidden; border-radius: 2px; }
+.bar { position: relative; width: min(280px, 60vw); height: 2px; margin: 34px auto 12px; background: rgba(255, 255, 255, 0.18); overflow: hidden; border-radius: 2px; }
 .title-cn {
   margin: 10px 0 0; font-family: "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
   font-size: clamp(20px, 2.6vw, 34px); font-weight: 300; letter-spacing: 0.5em; text-indent: 0.5em;
   color: #ffe3bd; opacity: 0.92; text-shadow: 0 2px 24px rgba(255, 200, 140, 0.28);
 }
 .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--petal), var(--gold)); transition: width 0.35s ease; }
+#title.loading .bar::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  transform: translateX(-100%); animation: barScan 1.5s ease-in-out infinite;
+}
+@keyframes barScan { to { transform: translateX(100%); } }
 .status { margin: 0; font-size: 13px; letter-spacing: 0.08em; opacity: 0.7; min-height: 1.4em; }
+.load-note { display: none; margin: 8px 0 0; font-size: 11px; letter-spacing: 0.08em; opacity: 0.55; }
+#title.loading .load-note { display: block; }
 #start {
   margin-top: 30px; padding: 15px 44px; font: 600 14px "Karla", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0.3em; text-transform: uppercase;
   color: #2a1730; background: linear-gradient(180deg, #fff3e2, #ffd9e6); border: 0; border-radius: 999px; cursor: pointer;
