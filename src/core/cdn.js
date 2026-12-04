@@ -8,7 +8,7 @@ const BRANCH = 'main';
 
 export function createAssetFetch(fetchImpl, pageURL, {
   headersTimeoutMs = 60000, idleTimeoutMs = 60000, maxConcurrent = 4,
-  maxRetries = 2, retryDelayMs = 750, onRetry = null,
+  maxRetries = 2, retryDelayMs = 750, chunkBytes = 524288, onRetry = null, onProgress = null,
 } = {}) {
   const page = new URL(pageURL);
   const forced = page.searchParams.has('rawassets');
@@ -25,6 +25,7 @@ export function createAssetFetch(fetchImpl, pageURL, {
   let active = 0;
   const waiting = [];
   if (!Number.isInteger(maxConcurrent) || maxConcurrent < 1) throw new Error('Invalid asset concurrency limit');
+  if (!Number.isInteger(chunkBytes) || chunkBytes < 1) throw new Error('Invalid asset chunk size');
 
   // Only active transfers use a timeout. Browser connection queues can otherwise consume an
   // entire short deadline before a texture even has a chance to send its request.
@@ -59,7 +60,7 @@ export function createAssetFetch(fetchImpl, pageURL, {
   }
   const transient = error => error && (!error.status || error.status === 408 || error.status === 429 || error.status >= 500);
 
-  async function download(request, url, raw, retry = false) {
+  async function downloadPart(request, url, raw, retry = false, part = null) {
     if (request.signal.aborted) throw request.signal.reason;
     const controller = new AbortController();
     const onAbort = () => controller.abort(request.signal.reason);
@@ -70,9 +71,14 @@ export function createAssetFetch(fetchImpl, pageURL, {
       timer = setTimeout(() => controller.abort(new DOMException('Asset connection timed out', 'TimeoutError')), ms);
     };
     try {
+      const headers = new Headers(request.headers);
+      if (part) {
+        headers.set('Range', `bytes=${part.start}-${part.start + chunkBytes - 1}`);
+        if (part.etag) headers.set('If-Range', part.etag);
+      }
       const outgoing = new Request(url, {
         method: request.method,
-        headers: request.headers,
+        headers,
         mode: raw ? 'cors' : request.mode,
         credentials: raw ? 'omit' : request.credentials,
         cache: retry && request.cache === 'default' ? 'reload' : request.cache,
@@ -89,6 +95,7 @@ export function createAssetFetch(fetchImpl, pageURL, {
         if (response.body) await response.body.cancel();
         throw Object.assign(new Error(`${url}: HTTP ${response.status}`), { status: response.status });
       }
+      if (part?.start > 0 && response.status !== 206) throw new Error('Asset changed during ranged download');
       if (!response.body) return response;
       reader = response.body.getReader();
       const chunks = [];
@@ -115,6 +122,54 @@ export function createAssetFetch(fetchImpl, pageURL, {
       request.signal.removeEventListener('abort', onAbort);
       if (reader) reader.releaseLock();
     }
+  }
+
+  async function download(request, url, raw, retry = false) {
+    // Short, resumable responses avoid the long HTTP/2 streams that fail on some networks.
+    // Range requests use the original bytes; already-compressed .gz/images retain their size.
+    if (raw || request.integrity || !/\.(bin|glb|gz|png|webp|u16)(?:[?#]|$)/i.test(url)) {
+      return downloadPart(request, url, raw, retry);
+    }
+    const chunks = [];
+    let start = 0, total = null, etag = null, first;
+    while (total === null || start < total) {
+      let response;
+      for (let attempt = 0; ; attempt++) {
+        try {
+          response = await downloadPart(request, url, false, retry || attempt > 0, { start, etag });
+          break;
+        } catch (error) {
+          if (request.signal.aborted) throw request.signal.reason;
+          // The first part still uses normal origin failover; later parts retain prior bytes.
+          if (start === 0 || !transient(error) || attempt >= maxRetries) throw error;
+          if (onRetry) onRetry({ url, attempt: attempt + 1, maxRetries });
+          await waitForRetry(retryDelayMs * 2 ** attempt, request.signal);
+        }
+      }
+      if (start === 0 && response.status === 200) return response; // Server does not support ranges.
+      const range = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(response.headers.get('content-range') || '');
+      const currentTag = response.headers.get('etag');
+      if (!range || Number(range[1]) !== start || Number(range[2]) < start
+        || Number(range[2]) >= Number(range[3]) || Number(range[2]) >= start + chunkBytes
+        || (total !== null && Number(range[3]) !== total) || (etag && currentTag !== etag)) {
+        throw new Error('Inconsistent range or changed asset version');
+      }
+      const blob = await response.blob();
+      if (blob.size !== Number(range[2]) - start + 1) throw new Error('Incomplete asset range');
+      if (!first) first = response;
+      total = Number(range[3]);
+      if (currentTag && !currentTag.startsWith('W/')) etag = currentTag;
+      chunks.push(blob);
+      start += blob.size;
+      if (onProgress) onProgress({ url, loaded: start, total });
+    }
+    const headers = new Headers(first.headers);
+    headers.delete('content-range');
+    headers.delete('content-encoding');
+    headers.set('content-length', String(total));
+    const result = new Response(new Blob(chunks), { status: 200, statusText: 'OK', headers });
+    for (const name of ['url', 'redirected', 'type']) Object.defineProperty(result, name, { value: first[name] });
+    return result;
   }
 
   return async function assetFetch(input, init) {
@@ -182,5 +237,6 @@ export function createAssetFetch(fetchImpl, pageURL, {
 if (typeof window !== 'undefined' && typeof window.fetch === 'function') {
   window.fetch = createAssetFetch(window.fetch.bind(window), window.location.href, {
     onRetry: detail => window.dispatchEvent(new CustomEvent('petalwake:asset-retry', { detail })),
+    onProgress: detail => window.dispatchEvent(new CustomEvent('petalwake:asset-progress', { detail })),
   });
 }

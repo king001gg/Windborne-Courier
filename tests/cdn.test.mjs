@@ -245,3 +245,57 @@ test('cancelling a queued request does not start its download or block the next 
   await fetch(`${site}assets/last.bin`);
   assert.deepEqual(calls, [`${site}assets/first.bin`, `${site}assets/last.bin`]);
 });
+
+test('large binary ranges are assembled exactly and exposed as a complete 200 response', async () => {
+  const source = new TextEncoder().encode('0123456789');
+  const ranges = [];
+  const fetch = createAssetFetch(async r => {
+    const range = r.headers.get('range');
+    ranges.push(range);
+    const [, startText, endText] = /^bytes=(\d+)-(\d+)$/.exec(range);
+    const start = Number(startText), end = Math.min(Number(endText), source.length - 1);
+    return new Response(source.slice(start, end + 1), { status: 206, headers: {
+      'Content-Range': `bytes ${start}-${end}/${source.length}`, ETag: '"stable"',
+    } });
+  }, site, { chunkBytes: 4 });
+  const response = await fetch(asset);
+  assert.equal(await response.text(), '0123456789');
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('content-length'), '10');
+  assert.equal(response.headers.get('content-range'), null);
+  assert.deepEqual(ranges, ['bytes=0-3', 'bytes=4-7', 'bytes=8-11']);
+});
+
+test('a failed later range is retried without downloading completed ranges again', async () => {
+  const offsets = [];
+  let failed = false;
+  const fetch = createAssetFetch(async r => {
+    const [, lo, hi] = /^bytes=(\d+)-(\d+)$/.exec(r.headers.get('range'));
+    const start = Number(lo), end = Math.min(Number(hi), 9);
+    offsets.push(start);
+    if (start === 4 && !failed) { failed = true; throw new TypeError('HTTP/2 stream reset'); }
+    return new Response('0123456789'.slice(start, end + 1), { status: 206, headers: {
+      'Content-Range': `bytes ${start}-${end}/10`, ETag: '"stable"',
+    } });
+  }, site, { chunkBytes: 4, retryDelayMs: 0 });
+  assert.equal(await (await fetch(asset)).text(), '0123456789');
+  assert.deepEqual(offsets, [0, 4, 4, 8]);
+});
+
+test('changed versions are never mixed while assembling ranges', async () => {
+  let version = 1;
+  const starts = [];
+  const fetch = createAssetFetch(async r => {
+    if (r.url.startsWith(rawBase)) throw new TypeError('raw unavailable');
+    const [, lo, hi] = /^bytes=(\d+)-(\d+)$/.exec(r.headers.get('range'));
+    const start = Number(lo), end = Math.min(Number(hi), 9);
+    starts.push(start);
+    if (start === 4) version = 2;
+    const source = version === 1 ? 'abcdefghij' : '0123456789';
+    return new Response(source.slice(start, end + 1), { status: 206, headers: {
+      'Content-Range': `bytes ${start}-${end}/10`, ETag: `"v${version}"`,
+    } });
+  }, site, { chunkBytes: 4, retryDelayMs: 0 });
+  assert.equal(await (await fetch(asset)).text(), '0123456789');
+  assert.deepEqual(starts, [0, 4, 0, 4, 8]);
+});

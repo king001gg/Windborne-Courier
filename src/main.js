@@ -1,5 +1,5 @@
 // Petalwake — boot, frame loop, game state, debug hooks.
-import './core/cdn.js?v=20261204.2';  // Pages assets with queued retries (must evaluate first)
+import './core/cdn.js?v=20261204.3';  // Pages assets with resumable ranges (must evaluate first)
 import * as THREE from 'three';
 import { U, World, applyEnv } from './core/ctx.js';
 import { Pipeline } from './core/pipeline.js';
@@ -85,6 +85,11 @@ window.addEventListener('petalwake:asset-retry', ({ detail }) => {
   if (game.ready) return;
   const file = detail.url.split('/').pop().split('?')[0];
   $('loadStatus').textContent = `网络较慢，正在重试 ${file}（${detail.attempt}/${detail.maxRetries}）……`;
+});
+window.addEventListener('petalwake:asset-progress', ({ detail }) => {
+  if (game.ready) return;
+  const file = detail.url.split('/').pop().split('?')[0];
+  $('loadStatus').textContent = `正在下载 ${file}（${(detail.loaded / 1e6).toFixed(1)} / ${(detail.total / 1e6).toFixed(1)} MB）……`;
 });
 
 // ---------------------------------------------------------------------------------- boot
