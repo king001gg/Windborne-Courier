@@ -175,3 +175,73 @@ test('passing through an asset POST leaves its original request body readable', 
   const fetch = createAssetFetch(async (input) => new Response(await input.text()), site);
   assert.equal(await (await fetch(source)).text(), 'original body');
 });
+
+test('a transient Pages timeout recovers on Pages when raw GitHub is blocked', async () => {
+  const calls = [];
+  let pagesAttempts = 0;
+  const fetch = createAssetFetch(async (r) => {
+    calls.push(r.url);
+    if (r.url.startsWith(rawBase)) throw new TypeError('Failed to fetch');
+    if (++pagesAttempts === 1) {
+      return new Promise((resolve, reject) => r.signal.addEventListener('abort', () => reject(r.signal.reason), { once: true }));
+    }
+    return reply(r, 'light texture recovered');
+  }, site, { headersTimeoutMs: 20, retryDelayMs: 0 });
+  const response = await fetch(`${site}assets/terrain/light.png`);
+  assert.equal(await response.text(), 'light texture recovered');
+  assert.equal(pagesAttempts, 2);
+  assert.equal(calls.filter(url => url.startsWith(rawBase)).length, 1);
+});
+
+test('asset concurrency is bounded and waiting for a slot does not consume a request timeout', async () => {
+  let active = 0, maximum = 0, calls = 0;
+  const fetch = createAssetFetch(async (r) => {
+    calls++;
+    maximum = Math.max(maximum, ++active);
+    await new Promise(resolve => setTimeout(resolve, 15));
+    active--;
+    return reply(r);
+  }, site, { maxConcurrent: 2, headersTimeoutMs: 40 });
+  await Promise.all(Array.from({ length: 12 }, (_, i) => fetch(`${site}assets/texture-${i}.webp`)));
+  assert.equal(maximum, 2);
+  assert.equal(calls, 12);
+});
+
+test('an unavailable raw origin is not repeatedly probed by later transient failures', async () => {
+  const attempts = new Map();
+  let rawCalls = 0;
+  const fetch = createAssetFetch(async (r) => {
+    if (r.url.startsWith(rawBase)) { rawCalls++; throw new TypeError('raw blocked'); }
+    const count = (attempts.get(r.url) || 0) + 1;
+    attempts.set(r.url, count);
+    if (count === 1) throw new TypeError('temporary Pages reset');
+    return reply(r);
+  }, site, { retryDelayMs: 0 });
+  await fetch(`${site}assets/one.bin`);
+  await fetch(`${site}assets/two.bin`);
+  assert.equal(rawCalls, 1);
+  assert.equal(attempts.get(`${site}assets/two.bin`), 2);
+});
+
+test('cancelling a queued request does not start its download or block the next request', async () => {
+  const controller = new AbortController();
+  const calls = [];
+  let releaseFirst;
+  const fetch = createAssetFetch(async (r) => {
+    calls.push(r.url);
+    if (r.url.endsWith('first.bin')) await new Promise(resolve => { releaseFirst = resolve; });
+    return reply(r);
+  }, site, { maxConcurrent: 1 });
+  const first = fetch(`${site}assets/first.bin`);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const cancelled = fetch(`${site}assets/cancelled.bin`, { signal: controller.signal });
+  controller.abort();
+  try {
+    await assert.rejects(cancelled, { name: 'AbortError' });
+  } finally {
+    releaseFirst();
+    await first;
+  }
+  await fetch(`${site}assets/last.bin`);
+  assert.deepEqual(calls, [`${site}assets/first.bin`, `${site}assets/last.bin`]);
+});

@@ -21,6 +21,7 @@
   box-shadow: 0 10px 40px rgba(255, 150, 200, 0.35), inset 0 -2px 0 rgba(120, 40, 80, 0.18);
 }
 .mode-btn.primary small { opacity: 0.62; }
+#retryLoad { margin: 22px auto 0; font: inherit; }
 
 /* The flight HUD steps back while the route book / brief / pause owns the screen. */
 #hud { transition: opacity 0.3s ease; }

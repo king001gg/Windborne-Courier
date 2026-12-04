@@ -1,5 +1,5 @@
 // Petalwake — boot, frame loop, game state, debug hooks.
-import './core/cdn.js';              // Pages assets with origin failover (must evaluate first)
+import './core/cdn.js?v=20261204.2';  // Pages assets with queued retries (must evaluate first)
 import * as THREE from 'three';
 import { U, World, applyEnv } from './core/ctx.js';
 import { Pipeline } from './core/pipeline.js';
@@ -81,6 +81,11 @@ function setLoad(frac, msg) {
   if (msg) $('loadStatus').textContent = msg;
 }
 const tick = () => new Promise((r) => setTimeout(r, 0));
+window.addEventListener('petalwake:asset-retry', ({ detail }) => {
+  if (game.ready) return;
+  const file = detail.url.split('/').pop().split('?')[0];
+  $('loadStatus').textContent = `网络较慢，正在重试 ${file}（${detail.attempt}/${detail.maxRetries}）……`;
+});
 
 // ---------------------------------------------------------------------------------- boot
 async function boot() {
@@ -597,5 +602,9 @@ game.shot = async (name = 'shot', w = 1920, h = 1080, steps = 2, dt = 1 / 60) =>
 
 boot().catch((e) => {
   console.error(e);
-  $('loadStatus').textContent = `加载失败：${e.message}`;
+  const file = e.assetURL?.split('/').pop().split('?')[0];
+  $('loadStatus').textContent = file ? `网络连接不稳定，${file} 未能加载` : `加载失败：${e.message}`;
+  $('title').querySelector('.load-note').textContent = '可点击下方按钮重新加载；已经下载的资源可复用浏览器缓存';
+  $('retryLoad').hidden = false;
+  $('retryLoad').onclick = () => location.reload();
 });
