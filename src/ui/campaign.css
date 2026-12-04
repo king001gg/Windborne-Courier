@@ -58,7 +58,7 @@
 .rb-tab.on { background: rgba(255, 211, 107, 0.16); border-color: rgba(255, 211, 107, 0.6); color: var(--gold); }
 .rb-tab.locked { opacity: 0.42; cursor: default; }
 .rb-list {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px;
   overflow-y: auto; padding: 4px 4px 8px; min-height: 120px;
 }
 .rb-empty { grid-column: 1 / -1; margin: 12vh 0; text-align: center; font-size: 14px; line-height: 1.7; opacity: 0.6; }
@@ -77,9 +77,9 @@
 .rb-card-meta { margin-top: 4px; display: flex; justify-content: space-between; align-items: baseline; width: 100%; gap: 12px; }
 .rb-stars { color: var(--gold); font-size: 13px; letter-spacing: 0.08em; }
 .rb-best { font-size: 10px; letter-spacing: 0.1em; opacity: 0.55; }
-.rb-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 4px; }
+.rb-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding-top: 4px; }
 .rb-hint { font-size: 11px; letter-spacing: 0.14em; opacity: 0.5; }
-.rb-actions { display: flex; gap: 8px; }
+.rb-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .rb-btn, .brief-btn, .res-btn, .pause-btn {
   padding: 10px 20px; border-radius: 999px; cursor: pointer; color: var(--ink);
   border: 1px solid rgba(255, 255, 255, 0.32); background: rgba(255, 255, 255, 0.07);
@@ -117,6 +117,17 @@
 .pause-title { margin: 0 0 18px; font: italic 340 42px/1 "Fraunces", "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif; }
 .pause-actions { display: flex; flex-direction: column; gap: 8px; }
 .pause-actions .pause-btn { width: 100%; }
+.rb-btn.danger, .pause-btn.danger { color: #ffd0cf; border-color: rgba(255, 128, 128, 0.55); }
+.progress-confirm { color: var(--ink); }
+.progress-confirm::backdrop { background: rgba(5, 12, 24, 0.76); backdrop-filter: blur(8px); }
+.reset-title { margin: 0 0 16px; font-size: 23px; line-height: 1.4; }
+.progress-confirm p { font-size: 13px; line-height: 1.8; opacity: 0.85; }
+.progress-confirm .pause-actions { margin-top: 22px; }
+@media (max-width: 600px) {
+  .rb-shell { padding: 22px 18px; }
+  .rb-foot, .rb-actions { justify-content: center; }
+  .rb-hint { width: 100%; text-align: center; }
+}
 
 /* ---------- in-flight mission strip ---------- */
 .mission-strip {

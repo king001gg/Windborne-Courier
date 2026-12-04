@@ -23,7 +23,7 @@ import { Town } from './world/town.js?v=20261204.4';
 import { Places } from './world/places.js';
 import { Sound } from './audio/audio.js';
 import { Gameplay } from './game/index.js';
-import { Campaign } from './game/campaign.js';
+import { Campaign } from './game/campaign.js?v=20261204.levels1';
 import { Photo } from './game/photo.js';
 import { Minimap } from './ui/minimap.js';
 import { Walk } from './player/walk.js';
@@ -203,6 +203,7 @@ async function boot() {
   $('campaignInfo').textContent = game.campaign.titleInfo();
   $('startCampaign').addEventListener('click', () => startMode('campaign'));
   $('startFree').addEventListener('click', () => startMode('free'));
+  $('startSelect').addEventListener('click', () => startMode('campaign', true));
   $('startCampaign').focus?.();
   if (params.has('debug')) $('title').classList.add('gone');
   if (params.has('campaign')) {
@@ -214,7 +215,7 @@ async function boot() {
   requestAnimationFrame(frame);
 }
 
-function startMode(mode) {
+function startMode(mode, chooseLevel = false) {
   if (game.state === 'play') return;
   game.mode = mode;
   game.state = 'play';
@@ -231,7 +232,7 @@ function startMode(mode) {
     canvas.requestPointerLock?.()?.catch?.(() => {});
   } else {
     // (the campaign opens its route book or brief, which owns the pointer until a mission starts)
-    game.campaign.enter();
+    game.campaign.enter(chooseLevel);
   }
 }
 

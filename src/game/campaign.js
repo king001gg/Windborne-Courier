@@ -8,6 +8,8 @@ import { CHAPTERS, CHAPTER_BY_ID, MISSIONS, regionCircles } from '../missions/in
 
 const SAVE_KEY = 'petalwake.campaign.v1';
 const FREE_KEY = 'petalwake.free.v1';
+const CAMPAIGN_AIRSPACE = regionCircles(new Set(CHAPTERS.filter(c => c.ready).map(c => c.id)));
+const emptyProgress = () => ({ version: 1, unlocked: ['prologue'], missions: {}, challenges: {}, completed: false });
 const LOW_LAND = 6;          // m: "low" over land
 const LOW_WATER = 3;         // m: "low" over water
 const HARD_TOUCH = 0.1;      // m/s: a touchdown counts as a hard landing above this
@@ -42,6 +44,7 @@ export class Campaign {
     this._routeChapter = null;
     this._briefMission = null;
     this.results = null;
+    this._resetDialogState = null;
 
     this.progress = this._load();
     this.unlocked = new Set(this.progress.unlocked.filter((id) => CHAPTER_BY_ID[id]));
@@ -54,7 +57,7 @@ export class Campaign {
 
   // ------------------------------------------------------------------ progress and mode entry
   _load() {
-    const fallback = { version: 1, unlocked: ['prologue'], missions: {}, challenges: {}, completed: false };
+    const fallback = emptyProgress();
     try {
       const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
       if (!raw || typeof raw !== 'object') return fallback;
@@ -91,7 +94,7 @@ export class Campaign {
   }
 
   /** Enter campaign mode from the title screen. */
-  enter() {
+  enter(chooseLevel = false) {
     this.game.mode = 'campaign';
     this.active = false;
     this.mission = null;
@@ -99,7 +102,7 @@ export class Campaign {
     this._placeAtChapterStart();
     this._resumeCourier();
     this._refreshTitleInfo();
-    if (!Object.keys(this.progress.missions).length) this.openBrief('0-1');
+    if (!chooseLevel && !Object.keys(this.progress.missions).length) this.openBrief('0-1');
     else this.openRouteBook(false);
   }
 
@@ -142,10 +145,10 @@ export class Campaign {
     }
   }
 
-  /** Which pads the endless courier may use in the current mode (campaign: unlocked airspace only). */
+  /** All ready chapters are playable; completed records still track genuine progress. */
   courierPads(pads) {
     if (this.game.mode !== 'campaign') return pads;
-    const circles = regionCircles(this.unlocked);
+    const circles = CAMPAIGN_AIRSPACE;
     return pads.filter((p) => circles.some((c) => Math.hypot(p.pos.x - c.x, p.pos.z - c.z) <= c.r));
   }
 
@@ -157,24 +160,90 @@ export class Campaign {
     g.strip?.clear?.();
   }
 
+  restartMission() {
+    const id = this.results?.mission?.id || this.mission?.id;
+    return id ? this.startMission(id) : false;
+  }
+
+  requestProgressReset() {
+    if (this.resetDialog.open) return false;
+    this._resetDialogState = { paused: this.game.paused, uiOpen: this.uiOpen, focus: document.activeElement };
+    this.uiOpen = true;
+    this._pause(true);
+    this.resetDialog.showModal();
+    this.resetCancel.focus();
+    return true;
+  }
+
+  cancelProgressReset() {
+    if (!this.resetDialog.open) return false;
+    this.resetDialog.close();
+    const previous = this._resetDialogState;
+    this._resetDialogState = null;
+    if (previous) {
+      this.uiOpen = previous.uiOpen;
+      this._pause(previous.paused);
+      previous.focus?.focus?.();
+    }
+    return true;
+  }
+
+  confirmProgressReset() {
+    if (!this.resetDialog.open || !this._resetDialogState) return false;
+    this.resetDialog.close();
+    this._resetDialogState = null;
+    this._rememberFreeSpot();
+    this.game.mode = 'campaign';
+    this.progress = emptyProgress();
+    this.unlocked = new Set(this.progress.unlocked);
+    this.active = false;
+    this.mission = null;
+    this.run = null;
+    this.results = null;
+    this.checkpoint = null;
+    this.finishT = 0;
+    this.windWarn = 0;
+    this._hudAcc = 0;
+    this._targetKey = null;
+    this.targetPad = null;
+    this.targetPlace = null;
+    this._briefMission = null;
+    this._save();
+    this.hud?.job(null);
+    this._resetWorld();
+    this._updateStrip(false);
+    this._resumeCourier();
+    this._refreshTitleInfo();
+    this._placeAtChapterStart();
+    this.openBrief('0-1');
+    this.game.toast?.('全部关卡进度已重置');
+    return true;
+  }
+
+  _rememberFreeSpot() {
+    if (this.game.mode !== 'free' || !this.game.flight) return;
+    const f = this.game.flight;
+    try { localStorage.setItem(FREE_KEY, JSON.stringify({ x: f.pos.x, z: f.pos.z, agl: f.agl, yaw: (f.yaw * 180) / Math.PI })); } catch { /* session only */ }
+  }
+
   // ------------------------------------------------------------------ route book
-  openRouteBook(fromPause = false) {
+  openRouteBook(fromPause = false, chapterId = null) {
     if (!fromPause) this._placeAtChapterStart();
-    this._routeChapter = this.currentChapter.id;
+    this._routeChapter = CHAPTER_BY_ID[chapterId]?.ready ? chapterId : (this.active ? this.mission.chapter : this.currentChapter.id);
     this._hideOverlays();
     this.routeBook.hidden = false;
     this._dimHud(true);
     this.uiOpen = true;
     this._pause(true);
     this._renderRouteBook();
+    if (this.rbFree) this.rbFree.textContent = this.active ? '返回当前关卡' : (this.game.mode === 'free' ? '返回自由探索' : '自由飞');
   }
 
   _renderRouteBook() {
     const ch = CHAPTER_BY_ID[this._routeChapter] || this.currentChapter;
     this.rbTabs.innerHTML = CHAPTERS.map((c) => {
-      const open = this.unlocked.has(c.id);
-      const locked = !open || !c.ready;
-      const tag = !open ? '未授权' : (!c.ready ? '待开放' : '');
+      const locked = !c.ready;
+      const tag = locked ? '待开放' : '';
       return `<button class="rb-tab${c.id === ch.id ? ' on' : ''}${locked ? ' locked' : ''}" data-chapter="${c.id}" ${locked ? 'disabled' : ''}>${esc(c.title)}${tag ? ` · ${tag}` : ''}</button>`;
     }).join('');
 
@@ -182,10 +251,6 @@ export class Campaign {
     this.rbSub.textContent = ch.subtitle || '';
     this.rbList.innerHTML = '';
 
-    if (!this.unlocked.has(ch.id)) {
-      this.rbList.innerHTML = '<p class="rb-empty">未获授权的空域。完成前一章的主线，才能打开这一页。</p>';
-      return;
-    }
     if (!ch.ready || !ch.missions.length) {
       this.rbList.innerHTML = '<p class="rb-empty">这一章的航线还在绘制中。先去自由探索，或者回到已开放的章节。</p>';
       return;
@@ -198,12 +263,11 @@ export class Campaign {
 
   _missionCard(m, isChallenge) {
     if (!m) return '';
-    const complete = isChallenge ? this.chapterComplete(CHAPTER_BY_ID[m.chapter]) : true;
     const rec = isChallenge ? this.progress.challenges[m.id] : this.progress.missions[m.id];
     const stars = rec?.stars || 0;
-    const locked = !complete;
+    const locked = !this.missionUnlocked(m.id);
     const route = this._routeLine(m);
-    const best = rec?.bestTime ? `最佳 ${fmt(rec.bestTime)}` : (locked ? '完成本章主线后解锁' : '尚未出发');
+    const best = rec?.bestTime ? `最佳 ${fmt(rec.bestTime)}` : (locked ? '尚未开放' : '尚未出发');
     return `<button class="rb-card${isChallenge ? ' challenge' : ''}${locked ? ' locked' : ''}" data-mission="${m.id}" ${locked ? 'disabled' : ''}>
       <span class="rb-card-kicker">${isChallenge ? '章节挑战' : '委托'}</span>
       <span class="rb-card-title">${esc(m.title)}</span>
@@ -238,6 +302,7 @@ export class Campaign {
     this.briefRoute.textContent = this._routeLine(m);
     this.briefTime.textContent = m.timeTarget ? `目标时间 ${fmt(m.timeTarget)}` : '没有时间限制';
     this.briefGoals.innerHTML = m.stars.map((s, i) => `<div class="brief-goal"><span class="bg-star">${'★'.repeat(i + 1)}${'☆'.repeat(2 - i)}</span>${esc(s.label)}</div>`).join('');
+    this.brief.querySelector('.brief-go')?.focus();
   }
 
   // ------------------------------------------------------------------ mission lifecycle
@@ -246,17 +311,19 @@ export class Campaign {
     if (!m) return false;
     const ch = CHAPTER_BY_ID[m.chapter];
     if (!ch) return false;
-    if (m.challenge) return this.chapterComplete(ch);
-    return this.unlocked.has(ch.id) && ch.ready;
+    return !!ch.ready && (ch.missions.includes(id) || ch.challenge === id);
   }
 
   startMission(id, force = false) {
+    if (this.resetDialog?.open) return false;
     const m = MISSIONS[id];
     if (!m) return false;
     if (!force && !this.missionUnlocked(id)) return false;
     const pad = this.findPad(m.start);
     if (!pad) return false;
 
+    this._rememberFreeSpot();
+    this.game.mode = 'campaign';
     this.mission = m;
     this.active = true;
     this.results = null;
@@ -542,7 +609,7 @@ export class Campaign {
 
   // ------------------------------------------------------------------ soft region gate
   _wind(dt) {
-    const circles = regionCircles(this.unlocked);
+    const circles = CAMPAIGN_AIRSPACE;
     if (!circles.length) return;
     const f = this.game.flight;
     let nearest = null, bd = Infinity;
@@ -562,7 +629,7 @@ export class Campaign {
     f.vel.z += (dz / d) * push * dt * 0.5;
     if ((this.windWarn -= dt) <= 0) {
       this.windWarn = WIND_WARN;
-      this.game.toast?.('未获授权的空域——先完成本章委托');
+      this.game.toast?.('风太强了，先回到岛屿上空');
     }
   }
 
@@ -590,15 +657,16 @@ export class Campaign {
     this.routeBook = el('div', 'campaign-overlay routebook', `
       <div class="rb-shell">
         <header class="rb-head">
-          <p class="rb-kicker">信使生涯</p>
+          <p class="rb-kicker">信使生涯 · 自由选关</p>
           <h2 class="rb-title"></h2>
           <p class="rb-sub"></p>
         </header>
         <div class="rb-tabs"></div>
         <div class="rb-list"></div>
         <footer class="rb-foot">
-          <span class="rb-hint">选一张明信片出发</span>
+          <span class="rb-hint">全部主线与章节挑战均可直接选择</span>
           <span class="rb-actions">
+            <button class="rb-btn danger rb-reset">重置全部进度</button>
             <button class="rb-btn primary rb-free">自由飞</button>
           </span>
         </footer>
@@ -609,7 +677,9 @@ export class Campaign {
     this.rbList = this.routeBook.querySelector('.rb-list');
     this.rbTitle = this.routeBook.querySelector('.rb-title');
     this.rbSub = this.routeBook.querySelector('.rb-sub');
-    this.routeBook.querySelector('.rb-free').addEventListener('click', () => this._leaveToFlight());
+    this.rbFree = this.routeBook.querySelector('.rb-free');
+    this.rbFree.addEventListener('click', () => this.active ? this._resume() : this._leaveToFlight());
+    this.routeBook.querySelector('.rb-reset').addEventListener('click', () => this.requestProgressReset());
     this.rbTabs.addEventListener('click', (e) => {
       const b = e.target.closest('[data-chapter]');
       if (!b || b.disabled) return;
@@ -644,8 +714,7 @@ export class Campaign {
     this.briefTime = this.brief.querySelector('.brief-time');
     this.brief.querySelector('.brief-back').addEventListener('click', () => {
       const m = MISSIONS[this._briefMission];
-      if (m) this._routeChapter = m.chapter;
-      this.openRouteBook(true);
+      this.openRouteBook(true, m?.chapter);
     });
     this.brief.querySelector('.brief-go').addEventListener('click', () => {
       if (this._briefMission) this.startMission(this._briefMission);
@@ -658,7 +727,7 @@ export class Campaign {
         <div class="res-stars"></div>
         <div class="res-grid"></div>
         <div class="res-actions">
-          <button class="res-btn res-retry">再来一次</button>
+          <button class="res-btn res-retry">重玩当前关</button>
           <button class="res-btn primary res-next">下一单</button>
           <button class="res-btn res-free">继续自由飞</button>
           <button class="res-btn res-book">任务书</button>
@@ -669,10 +738,7 @@ export class Campaign {
     this.resTitle = this.resultsEl.querySelector('.res-title');
     this.resStars = this.resultsEl.querySelector('.res-stars');
     this.resGrid = this.resultsEl.querySelector('.res-grid');
-    this.resultsEl.querySelector('.res-retry').addEventListener('click', () => {
-      const id = this.results?.mission?.id;
-      if (id) this.startMission(id);
-    });
+    this.resultsEl.querySelector('.res-retry').addEventListener('click', () => this.restartMission());
     this.resultsEl.querySelector('.res-next').addEventListener('click', () => {
       const next = this._nextMissionId();
       if (next) this.startMission(next);
@@ -690,19 +756,18 @@ export class Campaign {
         <h2 class="pause-title">暂停</h2>
         <div class="pause-actions">
           <button class="pause-btn primary pause-resume">继续</button>
-          <button class="pause-btn pause-restart">重新开始</button>
-          <button class="pause-btn pause-book">任务书</button>
+          <button class="pause-btn pause-restart">重玩当前关</button>
+          <button class="pause-btn pause-book">自由选关</button>
           <button class="pause-btn pause-abandon">放弃任务</button>
+          <button class="pause-btn danger pause-reset">重置全部进度</button>
           <button class="pause-btn pause-title-btn">返回标题</button>
         </div>
       </div>`);
     this.pauseEl.hidden = true;
     document.body.appendChild(this.pauseEl);
     this.pauseEl.querySelector('.pause-resume').addEventListener('click', () => this._resume());
-    this.pauseEl.querySelector('.pause-restart').addEventListener('click', () => {
-      const id = this.mission?.id;
-      if (id) this.startMission(id);
-    });
+    this.pauseEl.querySelector('.pause-restart').addEventListener('click', () => this.restartMission());
+    this.pauseEl.querySelector('.pause-reset').addEventListener('click', () => this.requestProgressReset());
     this.pauseEl.querySelector('.pause-book').addEventListener('click', () => {
       this.pauseEl.hidden = true;
       this.openRouteBook(true);
@@ -718,6 +783,23 @@ export class Campaign {
       this.openRouteBook(true);
     });
     this.pauseEl.querySelector('.pause-title-btn').addEventListener('click', () => location.reload());
+
+    this.resetDialog = el('dialog', 'pause-card progress-confirm', `
+      <h2 class="reset-title" id="progressResetTitle">重置全部关卡进度？</h2>
+      <p id="progressResetHelp">将清空所有主线和挑战的星级、最佳时间与通关记录，回到第一关。此操作无法撤销。</p>
+      <p>日志、宝物、踢翻解锁和自由探索位置会保留。</p>
+      <div class="pause-actions">
+        <button class="pause-btn primary reset-cancel" autofocus>取消</button>
+        <button class="pause-btn danger reset-confirm">确认清空全部关卡进度</button>
+      </div>`);
+    this.resetDialog.setAttribute('aria-labelledby', 'progressResetTitle');
+    this.resetDialog.setAttribute('aria-describedby', 'progressResetHelp');
+    document.body.appendChild(this.resetDialog);
+    this.resetCancel = this.resetDialog.querySelector('.reset-cancel');
+    this.resetCancel.addEventListener('click', () => this.cancelProgressReset());
+    this.resetDialog.querySelector('.reset-confirm').addEventListener('click', () => this.confirmProgressReset());
+    this.resetDialog.addEventListener('cancel', (e) => { e.preventDefault(); this.cancelProgressReset(); });
+    this.resetDialog.addEventListener('keydown', (e) => e.stopPropagation());
 
     this.stripEl = el('div', 'mission-strip', `
       <div class="ms-top"><span class="ms-title"></span><span class="ms-time"></span></div>
@@ -840,7 +922,7 @@ export class Campaign {
   }
 
   _resume() {
-    this.pauseEl.hidden = true;
+    this._hideOverlays();
     this._dimHud(false);
     this.uiOpen = false;
     this._pause(false);
@@ -856,21 +938,24 @@ export class Campaign {
     const active = this.active;
     this.pauseEl.querySelector('.pause-restart').hidden = !active;
     this.pauseEl.querySelector('.pause-abandon').hidden = !active;
-    this.pauseEl.querySelector('.pause-book').hidden = active;
+    this.pauseEl.querySelector('.pause-book').hidden = false;
   }
 
   _bindKeys() {
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
-      if (this.game.mode !== 'campaign' || this.game.state !== 'play') return;
+      if (this.resetDialog?.open) {
+        if (e.code === 'Escape') { e.preventDefault(); this.cancelProgressReset(); }
+        return;
+      }
+      if (this.game.state !== 'play' || !['campaign', 'free'].includes(this.game.mode)) return;
       if (e.code === 'Escape') {
         if (this.game.paused && !this.uiOpen) return;          // the journal or another overlay owns it
         if (!this.uiOpen) { this._openPause(); return; }
-        if (!this.routeBook.hidden) { this._leaveToFlight(); return; }
+        if (!this.routeBook.hidden) { this.active ? this._resume() : this._leaveToFlight(); return; }
         if (!this.brief.hidden) {
           const m = MISSIONS[this._briefMission];
-          if (m) this._routeChapter = m.chapter;
-          this.openRouteBook(true);
+          this.openRouteBook(true, m?.chapter);
           return;
         }
         if (!this.pauseEl.hidden) { this._resume(); return; }
