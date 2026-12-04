@@ -14,7 +14,7 @@ Petalwake 是一款小巧的浏览器游戏：贴着草甸、海崖与开阔水�
 凯恩威克（Cairnwick）是北面崖上的村庄；草甸之间散布着农场、磨坊和一座信标塔。四分之一的建筑
 都有可以降落的高处：塔楼回廊、屋顶平台、灯塔的走道。降落在那里，交出你携带的包裹，再接下一单。
 
-**试玩：<https://petalwake.non.io/v2>**（需要支持 WebGL2 的桌面浏览器；首次加载约 95 MB）。
+**试玩：<https://petalwake.non.io/v2>**（需要支持 WebGL2 的桌面浏览器；首次加载需下载整岛场景资源）。
 **本仓库的 GitHub Pages 部署：<https://king001gg.github.io/Windborne-Courier/>**
 带城镇之前的第一个版本仍在 <https://petalwake.non.io>。
 
@@ -111,6 +111,29 @@ URL 参数：`?q=low|medium|high` 设置草甸密度，`?dpr=1.5` 设置像素�
 分辨率缩放，`?play` 跳过标题画面。
 
 只在 Chrome 中开发和验证过。
+
+## GitHub Pages 加载优化
+
+GitHub Pages 默认从站点自身加载资源，使用其已有的压缩与浏览器缓存。遇到连接失败、HTTP 错误、
+下载断流或长时间没有收到新数据时，自动尝试 raw GitHub，并在本次页面访问中优先复用成功的线路。
+响应头等待上限为 8 秒，下载空闲上限为 15 秒；持续有数据传输的慢下载不会因总耗时过长而中止。
+`?rawassets` 可以反向优先尝试 raw，仍保留 Pages 回退。本地开发和自定义域名默认不改写资源线路。
+
+地形使用无损的行差分、zigzag、字节重排和 gzip，保留全部 4096 × 4096 个 uint16 高度值。
+当前原始数据为 33,554,432 字节，普通 gzip 约 20 MB，优化文件为 **9,230,340 字节，减少约 54% 的地形传输量**
+（相对普通 gzip；不代表整站提速比例）。浏览器会检查格式、尺寸和可用时的 SHA-256；缺少解压 API、
+压缩文件缺失或校验失败时自动读取原始 `height.u16`。字体样式异步加载，three.js 的关键模块提前预加载。
+
+重新烘焙地形或适配城镇后，运行以下命令更新压缩文件和 `meta.json`（需要 Node.js 20+，无需安装依赖）：
+
+```bash
+npm run optimize:assets
+npm test
+```
+
+将生成的 `assets/terrain/height.<hash>.gz`、更新后的 `assets/terrain/meta.json` 和代码一起提交即可，
+仍可使用 GitHub Pages 的“从 main 分支根目录部署”，无需新增 Actions 构建。
+地形和城镇工具重写高度数据时会清除旧的压缩登记，避免错误地加载旧地形；未重新优化时仍可使用原始文件。
 
 ## 工作原理
 

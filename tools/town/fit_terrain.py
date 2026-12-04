@@ -415,6 +415,9 @@ def main():
     Image.fromarray(B.to_u8(light), "RGBA").save(os.path.join(TER, "light.png"), optimize=True)
     json.dump(props, open(os.path.join(TER, "props.json"), "w"))
     meta["towns"] = towns_meta
+    # Heights changed: never reuse a compressed heightmap from an earlier fit/bake.
+    # Run `npm run optimize:assets` after all terrain and town baking is complete.
+    meta.pop("height", None)
     json.dump(meta, open(os.path.join(TER, "meta.json"), "w"), indent=1)
     json.dump({t: {"file": f"{t}_mask.png", "x0": m["x0"], "z0": m["z0"], "w": m["w"], "h": m["h"]} for t, m in masks.items() if t in SHADOWED},
               open(os.path.join(TOWN, "masks.json"), "w"), indent=1)

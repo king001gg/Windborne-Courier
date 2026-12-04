@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { U, World, shared } from '../core/ctx.js';
 import { NOISE, NOISE_TEX, ATMOSPHERE, CLOUD_SHADOW, TERRAIN_LOOKUP, MEADOW, SHADOW, STRIP, TOWN_SHADOW, TOWN_MASK } from '../shaders/common.js';
 import { SKY_UNIFORMS } from './sky.js';
+import { loadHeightmap } from '../core/heightmap.js';
 
 // CDLOD. For seams to stay closed, level L may only begin morphing beyond the farthest point any
 // level L-1 node can reach: RANGE + LEAF * 2 * sqrt(2) <= 2 * MORPH0 * RANGE. With these numbers
@@ -114,14 +115,14 @@ export function makeNoiseTexture() {
 export class Terrain {
   static async load(renderer, base = './assets') {
     const meta = await (await fetch(`${base}/terrain/meta.json`)).json();
-    const [buf, splatImg, lightImg, tintImg, mats] = await Promise.all([
-      fetch(`${base}/terrain/height.u16`).then((r) => r.arrayBuffer()),
+    const [heights, splatImg, lightImg, tintImg, mats] = await Promise.all([
+      loadHeightmap(`${base}/terrain`, meta),
       loadImage(`${base}/terrain/splat.png`),
       loadImage(`${base}/terrain/light.png`),
       loadImage(`${base}/terrain/tint.png`),
       materialArrays(`${base}/textures`),
     ]);
-    return new Terrain(renderer, meta, new Uint16Array(buf), splatImg, lightImg, tintImg, mats);
+    return new Terrain(renderer, meta, heights, splatImg, lightImg, tintImg, mats);
   }
 
   constructor(renderer, meta, q, splatImg, lightImg, tintImg, mats) {

@@ -1866,5 +1866,10 @@
    "z": 241.3,
    "r": 1162.2
   }
- ]
+ ],
+ "height": {
+  "file": "height.8506105e46064002.gz",
+  "encoding": "row-delta-v1",
+  "sha256": "8506105e460640026e7aaa182d95d5b3ea2b46568dbbb38446ea1c87f7da2c48"
+ }
 }

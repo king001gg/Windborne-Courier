@@ -1,5 +1,5 @@
 // Petalwake — boot, frame loop, game state, debug hooks.
-import './core/cdn.js';              // GitHub Pages assets via raw GitHub (must evaluate first)
+import './core/cdn.js';              // Pages assets with origin failover (must evaluate first)
 import * as THREE from 'three';
 import { U, World, applyEnv } from './core/ctx.js';
 import { Pipeline } from './core/pipeline.js';
