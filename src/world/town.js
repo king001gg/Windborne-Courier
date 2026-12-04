@@ -14,6 +14,7 @@ import { SKY_UNIFORMS } from './sky.js';
 import { materialArrays, loadImage, dataTex } from './terrain.js';
 import { SPR } from '../fx/particles.js';
 import { waveHeight } from './water.js';
+import { loadBinary } from '../core/binary.js';
 
 const NEAR = 135, MID = 560;       // metres: beyond NEAR the finest detail goes, beyond MID the middle level too
 const MAX_TOWNS = 2;               // shadow maps the world shaders can read
@@ -35,7 +36,7 @@ export class Town {
     const [mats, tiles] = await Promise.all([materialArrays(`${base}/town/tex`), fetch(`${base}/town/tex/materials.json`).then((r) => r.json())]);
     town._material(mats, tiles);
     await Promise.all(index.towns.map(async (t) => {
-      const [meta, buf] = await Promise.all([fetch(`${base}/town/${t.id}.json`).then((r) => r.json()), fetch(`${base}/town/${t.id}.bin`).then((r) => r.arrayBuffer())]);
+      const [meta, buf] = await Promise.all([fetch(`${base}/town/${t.id}.json`).then((r) => r.json()), loadBinary(`${base}/town/${t.id}.bin`, t.packed)]);
       town._add(meta, buf);
     }));
     return town;

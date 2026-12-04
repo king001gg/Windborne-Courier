@@ -1,5 +1,5 @@
 // Petalwake — boot, frame loop, game state, debug hooks.
-import './core/cdn.js?v=20261204.3';  // Pages assets with resumable ranges (must evaluate first)
+import './core/cdn.js?v=20261204.4';  // Pages assets with resumable ranges (must evaluate first)
 import * as THREE from 'three';
 import { U, World, applyEnv } from './core/ctx.js';
 import { Pipeline } from './core/pipeline.js';
@@ -10,7 +10,7 @@ import { CloudBaker } from './world/clouds.js';
 import { Meadow } from './world/meadow.js';
 import { Input } from './player/input.js';
 import { Flight, SPEEDS } from './player/flight.js';
-import { Rider } from './player/rider.js';
+import { Rider } from './player/rider.js?v=20261204.4';
 import { ChaseCamera } from './player/camera.js';
 import { Wake } from './fx/wake.js';
 import { VortexWake } from './fx/vortex.js';
@@ -18,8 +18,8 @@ import { Strip } from './fx/strip.js';
 import { WindFX } from './fx/windfx.js';
 import { Seeds } from './world/seeds.js';
 import { River } from './world/river.js';
-import { Props } from './world/props.js';
-import { Town } from './world/town.js';
+import { Props } from './world/props.js?v=20261204.4';
+import { Town } from './world/town.js?v=20261204.4';
 import { Places } from './world/places.js';
 import { Sound } from './audio/audio.js';
 import { Gameplay } from './game/index.js';

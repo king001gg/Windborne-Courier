@@ -7,7 +7,7 @@
    -0.025,
    0.039,
    1.846,
-   0.0,
+   0,
    0.34
   ],
   [
@@ -75,5 +75,10 @@
   ]
  ],
  "radius": 2.707,
- "baseRadius": 1.906
+ "baseRadius": 1.906,
+ "packed": {
+  "file": "boulders.05123f357a9b8029.glb.gz",
+  "bytes": 669820,
+  "sha256": "05123f357a9b8029fff53fe962c8304df64824d73053bf4de574b65cde41bd1a"
+ }
 }

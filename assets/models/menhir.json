@@ -7,7 +7,7 @@
    -0.016,
    0.005,
    1.029,
-   0.0,
+   0,
    0.44
   ],
   [
@@ -75,5 +75,10 @@
   ]
  ],
  "radius": 1.122,
- "baseRadius": 1.041
+ "baseRadius": 1.041,
+ "packed": {
+  "file": "menhir.82d68e3300134f1e.glb.gz",
+  "bytes": 620588,
+  "sha256": "82d68e3300134f1eb851707528d09cca01d6fb5db91e597b14de15b9e7bacb6c"
+ }
 }

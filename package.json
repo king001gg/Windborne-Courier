@@ -7,7 +7,7 @@
   "description": "A broom-flying game: flower meadows, sea cliffs and a simulated wake. three.js, no build step.",
   "scripts": {
     "start": "python3 tools/serve.py 6280",
-    "optimize:assets": "node tools/terrain/compress.mjs",
+    "optimize:assets": "node tools/terrain/compress.mjs && node tools/compress-transport.mjs",
     "test": "node --test"
   },
   "dependencies": {

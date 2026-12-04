@@ -1,13 +1,13 @@
 {
  "name": "lighthouse",
- "height": 27.0,
+ "height": 27,
  "tris": 60697,
  "slabs": [
   [
    -0.153,
    0.02,
    8.75,
-   0.0,
+   0,
    2.7
   ],
   [
@@ -71,9 +71,14 @@
    0.863,
    0.673,
    24.3,
-   27.0
+   27
   ]
  ],
  "radius": 8.858,
- "baseRadius": 8.685
+ "baseRadius": 8.685,
+ "packed": {
+  "file": "lighthouse.53f9ba81d89a1c44.glb.gz",
+  "bytes": 4857788,
+  "sha256": "53f9ba81d89a1c4485590581a481679081eba129dd74047251b7d1e3a58d47fa"
+ }
 }

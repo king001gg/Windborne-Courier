@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { U } from '../core/ctx.js';
+import { loadModel } from '../core/binary.js';
 
 const SCALE = 1.28;
 const SHADOW_SIZE = 1024;
@@ -15,10 +16,8 @@ const STAND_HEIGHT = 2.05; // boots to hat tip, if the standing model does not s
 
 export class Rider {
   static async load(renderer, base = './assets/models') {
-    const [gltf, info] = await Promise.all([
-      new GLTFLoader().loadAsync(`${base}/rider.glb`),
-      fetch(`${base}/rider.json`).then((r) => r.json()),
-    ]);
+    const info = await fetch(`${base}/rider.json`).then((r) => r.json());
+    const gltf = await loadModel(new GLTFLoader(), `${base}/rider.glb`, info);
     return new Rider(renderer, gltf.scene, info);
   }
 
@@ -232,10 +231,8 @@ export class Rider {
    * -z) except that the origin is on the floor between her boots.
    */
   async loadStand(base = './assets/models', name = 'rider_stand') {
-    const [gltf, info] = await Promise.all([
-      new GLTFLoader().loadAsync(`${base}/${name}.glb`),
-      fetch(`${base}/${name}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
-    ]);
+    const info = await fetch(`${base}/${name}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    const gltf = await loadModel(new GLTFLoader(), `${base}/${name}.glb`, info);
     return this.setStand(gltf.scene, info);
   }
 

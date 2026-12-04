@@ -12,21 +12,31 @@
     1210.43
    ],
    "bytes": 49242248,
-   "lazy": false
+   "lazy": false,
+   "packed": {
+    "file": "larkhaven.c21f34a0bb6df925.bin.gz",
+    "bytes": 49242248,
+    "sha256": "c21f34a0bb6df9257c367f1ac387a19a49289cf5f9f751ea7901fe534b761204"
+   }
   },
   {
    "id": "cairnwick",
    "name": "凯恩威克",
    "aabb": [
     91.21,
-    122.0,
+    122,
     -1265.16,
     266.34,
     166.02,
     -1078.16
    ],
    "bytes": 10427172,
-   "lazy": false
+   "lazy": false,
+   "packed": {
+    "file": "cairnwick.87a55100636efeea.bin.gz",
+    "bytes": 10427172,
+    "sha256": "87a55100636efeea7de019ed9f7d680357b15d952e540df111d65ffe659eacb2"
+   }
   },
   {
    "id": "fields",
@@ -40,7 +50,12 @@
     1125.15
    ],
    "bytes": 12404076,
-   "lazy": false
+   "lazy": false,
+   "packed": {
+    "file": "fields.76998bb9bb27c06d.bin.gz",
+    "bytes": 12404076,
+    "sha256": "76998bb9bb27c06d0150a866fc9e79f9b29135419a0207f504d7b6cbe175ed33"
+   }
   }
  ]
 }
